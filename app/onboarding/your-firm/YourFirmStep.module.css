@@ -1,0 +1,91 @@
+/* Workspace link: a fixed "arc.so/" well on the left, then the editable slug. */
+.linkControl {
+  padding-left: 0;
+  overflow: hidden;
+}
+
+.prefix {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 10px 0 12px;
+  border-right: 1px solid var(--input-border);
+  background: #191919;
+  color: var(--fg-5);
+  font-size: 13px;
+  user-select: none;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.status[data-state="available"] {
+  color: var(--success);
+}
+
+.status[data-state="checking"] {
+  color: var(--fg-3);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status[data-state="checking"] .dot {
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+
+/* Team size: four equal segments */
+.sizes {
+  display: flex;
+  gap: 6px;
+}
+
+.size {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 36px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: var(--input);
+  color: var(--fg-2);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.size:hover {
+  border-color: #313131;
+  color: var(--fg-input);
+}
+
+.size:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(89, 131, 246, 0.12);
+  color: var(--fg);
+}
+
+.size:has(input:focus-visible) {
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+
+@keyframes pulse {
+  to {
+    opacity: 0.35;
+  }
+}

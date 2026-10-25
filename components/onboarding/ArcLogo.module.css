@@ -1,0 +1,99 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mark {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+}
+
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 -4px 4px rgba(255, 255, 255, 0.14),
+    inset 0 4px 4px rgba(255, 255, 255, 0.18);
+}
+
+.art {
+  position: absolute;
+  left: -17.75%;
+  top: -16.6%;
+  width: 133.94%;
+  height: 130.93%;
+  max-width: none;
+}
+
+.word {
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+/* Splash lockup: 32px mark, scaled down from the 72px Figma lockup */
+.lg {
+  gap: 8px;
+}
+
+.lg .mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+
+.lg .mark::after {
+  box-shadow:
+    inset 0 -5px 5px rgba(255, 255, 255, 0.14),
+    inset 0 5px 5px rgba(255, 255, 255, 0.18);
+}
+
+.lg .word {
+  font-size: 19px;
+  line-height: normal;
+}
+
+/* Entrance */
+.enter .mark {
+  animation: mark-in 700ms cubic-bezier(0.34, 1.4, 0.64, 1) 300ms both;
+}
+
+.enter .art {
+  animation: art-in 600ms cubic-bezier(0.22, 1, 0.36, 1) 550ms both;
+}
+
+.enter .word {
+  animation: word-in 650ms cubic-bezier(0.22, 1, 0.36, 1) 750ms both;
+}
+
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+    filter: blur(8px);
+  }
+}
+
+/* the arc inside the tile rises a beat after the tile lands */
+@keyframes art-in {
+  from {
+    opacity: 0;
+    translate: 0 30%;
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+    filter: blur(6px);
+  }
+}

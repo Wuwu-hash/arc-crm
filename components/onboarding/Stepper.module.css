@@ -1,0 +1,57 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  padding: 0 6px;
+  border: 1px solid var(--stepper-border);
+  border-radius: 999px;
+  background: var(--input);
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* the 14px checks make the pill taller: 26px in the step 2 frame */
+.stepper[data-has-done="true"] {
+  height: 26px;
+}
+
+.step {
+  position: relative;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 7px;
+  background: var(--stepper-dot);
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease;
+}
+
+.step[data-state="active"] {
+  width: 22px;
+  background: var(--fg);
+}
+
+/* done: the bar folds into a green check */
+.step[data-state="done"] {
+  width: 14px;
+  height: 14px;
+  background: var(--success);
+}
+
+.check {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.step[data-state="done"] .check {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.15s;
+}

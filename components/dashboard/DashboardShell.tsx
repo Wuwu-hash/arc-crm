@@ -1,0 +1,450 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArcLogo } from "@/components/onboarding/ArcLogo";
+import {
+  GettingStartedPill,
+  GettingStartedPopout,
+  type Step,
+} from "./GettingStarted";
+import { OverviewContent, type OverviewMode } from "./OverviewContent";
+import { useDraft } from "@/components/onboarding/OnboardingDraft";
+import { Toast } from "@/components/ui/Toast";
+import { CreateLeadModal } from "./CreateLeadModal";
+import { GlobalSearch, rememberViewed } from "./GlobalSearch";
+import { PipPanel, RecordPeek } from "./SidePanel";
+import { findRecord, type CrmRecord } from "./crmData";
+import { LeadsContent } from "./LeadsContent";
+import { parseMoney, type Lead } from "./leadsData";
+import type { NewLead } from "./CreateLeadModal";
+import styles from "./DashboardShell.module.css";
+
+/* eslint-disable @next/next/no-img-element */
+
+const icon = (name: string) => `/dashboard/${name}.svg`;
+
+// pages that exist so far; the rest of the nav is still "#"
+const NAV_HREF: Record<string, string> = { Overview: "/dashboard", Leads: "/leads" };
+
+const NAV = [
+  {
+    label: "Workspace",
+    items: [
+      { name: "Overview", icon: "layout-4" },
+      { name: "Leads", icon: "group-3" },
+      { name: "Companies", icon: "building-3" },
+      { name: "Deals", icon: "handshake" },
+      { name: "Contacts", icon: "contacts-3" },
+      { name: "Pip", icon: "pip-head-nav", pip: true },
+    ],
+  },
+  {
+    label: "Operations",
+    items: [
+      { name: "Invoices", icon: "document-2" },
+      { name: "Activities", icon: "timeline" },
+      { name: "Tasks", icon: "list-check-3" },
+    ],
+  },
+  {
+    label: "Insights",
+    items: [
+      { name: "Reports", icon: "chart-pie-2" },
+      { name: "Analytics", icon: "chart-vertical" },
+    ],
+  },
+];
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "";
+  return (
+    parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")
+  ).toUpperCase();
+}
+
+type Props = {
+  /** which page fills the main column */
+  page?: "overview" | "leads";
+  active?: string;
+  /** open the Getting started checklist on arrival (off for the blurred copy behind the review card) */
+  gettingStarted?: boolean;
+};
+
+/** The new, empty workspace (Figma "Dashboard"). The review step shows it blurred behind its card. */
+export function DashboardShell({
+  page = "overview",
+  active = page === "leads" ? "Leads" : "Overview",
+  gettingStarted = false,
+}: Props) {
+  // the live app (not the blurred copy behind the review card): shortcuts and the checklist work
+  const interactive = gettingStarted || page !== "overview";
+  const { draft } = useDraft();
+  const router = useRouter();
+  const name = draft.name?.trim() || "You";
+  const role = draft.role || "Owner";
+
+  const pillRef = useRef<HTMLButtonElement>(null);
+  const [checklistOpen, setChecklistOpen] = useState(gettingStarted);
+  const steps: Step[] = [
+    { id: "workspace", label: "Set up your workspace", done: true },
+    // step 04 of onboarding covers this, whether they sent invites or skipped
+    { id: "invite", label: "Invite your team", done: true },
+    { id: "lead", label: "Add your first lead", done: false },
+    { id: "contacts", label: "Import your contacts", done: false },
+    { id: "email", label: "Connect your email", done: false },
+    { id: "pip", label: "Ask Pip anything", done: false, pip: true },
+  ];
+  const doneCount = steps.filter((s) => s.done).length;
+
+  // sample data: a short skeleton, then the example workspace; the checklist steps aside so the charts show
+  const [mode, setMode] = useState<OverviewMode>("empty");
+  const loadTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(loadTimer.current), []);
+  function explore() {
+    setChecklistOpen(false);
+    setMode("loading");
+    clearTimeout(loadTimer.current);
+    loadTimer.current = setTimeout(() => setMode("sample"), 1800);
+  }
+
+  const [leadOpen, setLeadOpen] = useState(false);
+  // leads added on the Leads page this visit (no backend yet)
+  const [addedLeads, setAddedLeads] = useState<Lead[]>([]);
+  const [leadName, setLeadName] = useState("");
+  const [toast, setToast] = useState<{ key: number; text: string } | null>(null);
+  const say = (text: string) => setToast({ key: Date.now(), text });
+  const createLead = (name = "") => {
+    setLeadName(name);
+    setLeadOpen(true);
+  };
+
+  // global search (⌘K / Ctrl+K), the record peek it opens, and Pip
+  const [search, setSearch] = useState<{ open: boolean; seed: string }>({ open: false, seed: "" });
+  const openSearch = (seed = "") => setSearch({ open: true, seed });
+  const [peek, setPeek] = useState<CrmRecord | null>(null);
+  const [pipQuestion, setPipQuestion] = useState<string | null>(null);
+  const openRecord = (r: CrmRecord) => {
+    rememberViewed(r);
+    setPipQuestion(null);
+    setPeek(r);
+  };
+
+  useEffect(() => {
+    if (!interactive) return; // the blurred copy behind the review card stays inert
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearch((st) => (st.open ? { ...st, open: false } : { open: true, seed: "" }));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [interactive]);
+
+  // ⌘↵ from search opens /dashboard?peek=type:id in a new tab
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get("peek");
+    if (!p) return;
+    const [type, id] = p.split(":");
+    const r = findRecord(type, id);
+    if (r) setPeek(r);
+  }, []);
+
+  function runAction(id: string) {
+    if (id === "create-lead") return createLead();
+    if (id === "explore-sample") return explore();
+    if (id === "go-overview") return page === "overview" || router.push("/dashboard");
+    if (id === "go-leads") return page === "leads" || router.push("/leads");
+    if (id.startsWith("go-")) {
+      const page = id.slice(3);
+      return say(`${page[0].toUpperCase()}${page.slice(1)} is coming soon`);
+    }
+    const names: Record<string, string> = {
+      "import-contacts": "Importing contacts",
+      "connect-email": "Connecting email",
+      "invite-people": "Inviting people",
+    };
+    say(`${names[id] ?? "That"} is coming soon`);
+  }
+
+  return (
+    <>
+      <div className={styles.shell}>
+        <aside className={styles.sidebar}>
+          <div className={styles.sideTop}>
+            <div className={styles.brand}>
+              <div className={styles.brandRow}>
+                <ArcLogo />
+                <button
+                  type="button"
+                  className={styles.iconButtonSm}
+                  aria-label="Collapse sidebar"
+                >
+                  <img
+                    src={icon("layout-leftbar-close")}
+                    alt=""
+                    width={12}
+                    height={12}
+                  />
+                </button>
+              </div>
+              <hr className={styles.rule} />
+            </div>
+
+            <nav className={styles.nav} aria-label="Main">
+              {NAV.map((group, g) => (
+                <div key={group.label} className={styles.navBlock}>
+                  {g > 0 && <hr className={styles.rule} />}
+                  <div className={styles.navGroup}>
+                    <p className={styles.navLabel}>{group.label}</p>
+                    <ul className={styles.navList}>
+                      {group.items.map((item) => {
+                        const isActive = item.name === active;
+                        return (
+                          <li
+                            key={item.name}
+                            className={styles.navRow}
+                            data-active={isActive}
+                          >
+                            {isActive && (
+                              <span className={styles.navBar} aria-hidden />
+                            )}
+                            <Link
+                              href={NAV_HREF[item.name] ?? "#"}
+                              className={styles.navItem}
+                              aria-current={isActive ? "page" : undefined}
+                              title={item.name}
+                            >
+                              {isActive && (
+                                <img
+                                  src={icon("nav-active-notch")}
+                                  alt=""
+                                  className={styles.navGlow}
+                                />
+                              )}
+                              <img
+                                src={icon(item.icon)}
+                                alt=""
+                                className={
+                                  item.pip ? styles.navPip : styles.navIcon
+                                }
+                              />
+                              <span className={styles.navText}>
+                                {item.name}
+                              </span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </div>
+              ))}
+            </nav>
+          </div>
+
+          <hr className={`${styles.rule} ${styles.sideSplit}`} />
+
+          <div className={styles.sideBottom}>
+            {/* not part of the sample workspace (Figma 07): it comes back when the sample is cleared */}
+            {mode !== "sample" && (
+              <>
+                <div className={styles.pillWrap}>
+                  <GettingStartedPill
+                    ref={pillRef}
+                    done={doneCount}
+                    total={steps.length}
+                    open={checklistOpen}
+                    onClick={() => setChecklistOpen((o) => !o)}
+                  />
+                </div>
+                <hr className={styles.rule} />
+              </>
+            )}
+            <div className={styles.promo}>
+              <div className={styles.promoArt}>
+                <img
+                  src="/dashboard/pip-promo-photo.png"
+                  alt=""
+                  className={styles.promoPhoto}
+                />
+                <img
+                  src={icon("pip-welcome-glow")}
+                  alt=""
+                  className={styles.promoPip}
+                />
+                <button
+                  type="button"
+                  className={`${styles.iconButtonSm} ${styles.promoClose}`}
+                  aria-label="Hide"
+                >
+                  <img src={icon("fault")} alt="" width={12} height={12} />
+                </button>
+              </div>
+              <div className={styles.promoBody}>
+                <div className={styles.promoText}>
+                  <p className={styles.promoTitle}>Meet Pip AI</p>
+                  <p className={styles.promoCopy}>
+                    Get quick answers, spot opportunities, and take action.
+                  </p>
+                </div>
+                <button type="button" className={styles.promoButton} onClick={() => setPipQuestion("")}>
+                  Chat with Pip
+                </button>
+              </div>
+            </div>
+            <hr className={styles.rule} />
+            <div className={styles.meWrap}>
+              <button
+                type="button"
+                className={styles.me}
+                aria-label={`${name}, ${role}`}
+              >
+                <span className={styles.meLeft}>
+                  {draft.photo ? (
+                    <img src={draft.photo} alt="" className={styles.meAvatar} />
+                  ) : (
+                    <span className={styles.meAvatar} data-initials>
+                      {initials(name)}
+                    </span>
+                  )}
+                  <span className={styles.meText}>
+                    <span className={styles.meName}>{name}</span>
+                    <span className={styles.meRole}>{role}</span>
+                  </span>
+                </span>
+                <img src={icon("down-regular")} alt="" width={14} height={14} />
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <div className={styles.main}>
+          <header className={styles.topBar}>
+            <button
+              type="button"
+              className={styles.search}
+              onClick={() => openSearch()}
+              aria-label="Search leads, companies, deals, contacts and invoices"
+              aria-keyshortcuts="Meta+K Control+K"
+            >
+              <img src={icon("search-2")} alt="" width={14} height={14} />
+              <span className={styles.searchText}>Search leads, companies, deals…</span>
+              <kbd className={styles.searchKbd}>⌘K</kbd>
+            </button>
+            <div className={styles.topActions}>
+              <button type="button" className={styles.trial}>
+                <img
+                  src="/onboarding/dot-pending.svg"
+                  alt=""
+                  width={6}
+                  height={6}
+                />
+                <span className={styles.trialText}>Trial · 14 days left</span>
+                <span className={styles.trialCta}>Upgrade</span>
+              </button>
+              {[
+                ["user-add-2", "Invite people"],
+                ["sun", "Theme"],
+                ["question", "Help"],
+                ["settings-5", "Settings"],
+              ].map(([name, label]) => (
+                <div key={name} className={styles.topAction}>
+                  <span className={styles.vRule} aria-hidden />
+                  <button
+                    type="button"
+                    className={styles.iconButton}
+                    aria-label={label}
+                  >
+                    <img src={icon(name)} alt="" width={14} height={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </header>
+
+          {page === "leads" ? (
+            <LeadsContent
+              added={addedLeads}
+              onAddLead={() => createLead()}
+              onAskPip={() => setPipQuestion("")}
+              onToast={say}
+            />
+          ) : (
+            <OverviewContent
+              mode={mode}
+              onExplore={explore}
+              onClear={() => setMode("empty")}
+              onCreateLead={() => createLead()}
+              onSearchAll={(q) => openSearch(q)}
+            />
+          )}
+        </div>
+
+        {interactive && mode !== "sample" && (
+          <GettingStartedPopout
+            open={checklistOpen}
+            onClose={() => setChecklistOpen(false)}
+            steps={steps}
+            anchor={pillRef}
+            onAction={(id) => (id === "lead" ? createLead() : id === "pip" ? setPipQuestion("") : undefined)}
+          />
+        )}
+      </div>
+
+      {/* outside the shell, so its input and button resets don't reach the modal */}
+      <CreateLeadModal
+        open={leadOpen}
+        initialName={leadName}
+        onClose={() => setLeadOpen(false)}
+        onCreate={(lead) => {
+          say(`${lead.name} added to your pipeline`);
+          if (page === "leads") setAddedLeads((list) => [newLeadToLead(lead), ...list]);
+        }}
+      />
+      <GlobalSearch
+        open={search.open}
+        initialQuery={search.seed}
+        sample={mode === "sample"}
+        loading={mode === "loading"}
+        onClose={() => setSearch((st) => ({ ...st, open: false }))}
+        onOpenRecord={openRecord}
+        onAction={runAction}
+        onAskPip={(q) => {
+          setPeek(null);
+          setPipQuestion(q);
+        }}
+        onCreateLead={(q) => createLead(q)}
+      />
+      <RecordPeek record={peek} onClose={() => setPeek(null)} />
+      <PipPanel
+        question={pipQuestion}
+        sample={mode === "sample"}
+        onClose={() => setPipQuestion(null)}
+        onOpenRecord={openRecord}
+      />
+      <Toast showKey={toast?.key ?? null}>{toast?.text}</Toast>
+    </>
+  );
+}
+
+const PROGRESS_FOR: Record<string, number> = { New: 0, Contacted: 20, Qualified: 40, Negotiation: 70, Won: 100, Lost: 0 };
+
+function newLeadToLead(n: NewLead): Lead {
+  const now = new Date();
+  return {
+    id: `new-${now.getTime()}`,
+    name: n.name,
+    company: n.company || "—",
+    status: n.status,
+    progress: PROGRESS_FOR[n.status] ?? 0,
+    source: n.source || "—",
+    value: parseMoney(n.value),
+    next: n.next || "—",
+    createdAt: new Date(now.getFullYear(), now.getMonth(), now.getDate()),
+    nextDue: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7),
+  };
+}

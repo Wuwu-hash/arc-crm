@@ -1,0 +1,55 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="19.8166" height="16" viewBox="0 0 19.8166 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Pip / Head">
+<g id="Head silhouette" filter="url(#filter0_d_0_33)">
+<path d="M10.1466 3.00954C10.712 2.86818 11.1367 3.29286 10.7833 3.64625C10.2851 4.0822 10.1705 4.68233 10.3439 5.39918C11.3483 5.45965 12.2722 5.72631 13.0353 6.14235C13.6743 5.31835 14.5652 4.59762 15.5079 4.0525C16.2647 3.61497 17.0901 3.67197 17.5568 4.27321C18.1302 4.99103 17.9955 6.0595 17.2003 6.87575C16.6163 7.45186 15.806 7.9004 14.9513 8.1902C15.0724 8.51243 15.1388 8.85163 15.1388 9.20192C15.1385 11.3096 12.7966 13.0183 9.90832 13.0183C7.01994 13.0183 4.67816 11.3096 4.67785 9.20192C4.67785 8.8517 4.74332 8.51237 4.86437 8.1902C4.0099 7.90039 3.20019 7.45172 2.61633 6.87575C1.82113 6.05954 1.68653 4.99204 2.25988 4.27418C2.72646 3.67271 3.55187 3.6149 4.30871 4.0525C5.25099 4.59738 6.14148 5.31784 6.78039 6.14137C7.38475 5.81187 8.09033 5.57581 8.85656 5.46168C8.78299 4.17316 9.21265 3.27643 10.1466 3.00954Z" fill="url(#paint0_linear_0_33)"/>
+</g>
+<g id="Eye L" filter="url(#filter1_d_0_33)">
+<ellipse cx="8.35321" cy="8.95414" rx="1.55493" ry="1.73162" fill="white"/>
+</g>
+<g id="Eye R" filter="url(#filter2_d_0_33)">
+<ellipse cx="11.4631" cy="9.02482" rx="1.34289" ry="1.51959" fill="white"/>
+</g>
+<ellipse id="Pupil L" cx="8.74201" cy="8.60075" rx="0.742124" ry="0.883481" fill="#0F1F5C"/>
+<ellipse id="Pupil R" cx="11.7459" cy="8.70676" rx="0.636106" ry="0.777463" fill="#0F1F5C"/>
+<circle id="Shine L" cx="8.98931" cy="8.14134" r="0.282714" fill="white"/>
+<circle id="Shine R" cx="11.9225" cy="8.31803" r="0.247375" fill="white"/>
+<ellipse id="Nose" cx="9.80212" cy="11.1098" rx="0.247375" ry="0.212035" fill="#1C2E6B"/>
+<path id="Brow L" d="M7.505 6.83378C8.07042 6.69243 8.63585 6.69243 9.05992 6.83378" stroke-width="0.318053" stroke-linecap="round" stroke="#1C2E6B"/>
+<path id="Brow R (raised)" d="M10.5443 7.09194C10.9684 6.38516 11.6752 6.10244 12.0992 6.45583" stroke-width="0.318053" stroke-linecap="round" stroke="#1C2E6B"/>
+</g>
+<defs>
+<filter id="filter0_d_0_33" x="-5.4024e-08" y="1.07387" width="19.8166" height="13.8524" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="0.95416"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.2 0 0 0 0 0.4 0 0 0 0 1 0 0 0 0.5 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_33"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_33" result="shape"/>
+</filter>
+<filter id="filter1_d_0_33" x="6.26819" y="6.69243" width="4.17003" height="4.52342" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="0.265044"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_33"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_33" result="shape"/>
+</filter>
+<filter id="filter2_d_0_33" x="9.59015" y="6.97514" width="3.74596" height="4.09935" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="0.265044"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_33"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_33" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_33" x1="6.2283" y1="11.914" x2="11.0603" y2="1.64243" gradientUnits="userSpaceOnUse">
+<stop stop-color="#295CFF"/>
+<stop offset="0.6" stop-color="#408CFF"/>
+<stop offset="0.9" stop-color="#7A9EFF"/>
+<stop offset="1" stop-color="#B894F5"/>
+</linearGradient>
+</defs>
+</svg>

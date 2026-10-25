@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Arc team room · demo</title>
+<style>body{margin:0;background:#0e0e0e;color:#fff;font:14px Geist,system-ui,sans-serif;display:grid;grid-template-columns:1fr 1fr;height:100vh}
+form{padding:40px;display:flex;flex-direction:column;gap:12px}input{height:38px;border-radius:8px;border:1px solid #242424;background:#141414;color:#ededed;padding:0 12px}
+.chips{display:flex;gap:6px}.chips button{flex:1;height:38px;border-radius:8px;border:1px solid #242424;background:#141414;color:#a1a1a1;cursor:pointer}.chips button[aria-pressed=true]{border-color:#5983f6;color:#fff}
+#room{background:#121212;margin:8px;border-radius:16px}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<form onsubmit="return false"><label>Firm name</label><input id="firm" value="Harrington & Co">
+<label>Team size</label><div class="chips" id="chips"><button data-t="0">Just me</button><button data-t="1" aria-pressed="true">2–5</button><button data-t="2">6–15</button><button data-t="3">16+</button></div></form>
+<div id="room"></div>
+<script type="module">
+import { createTeamRoom } from './team-room.js';
+const room = createTeamRoom(document.getElementById('room'), { modelsUrl: './models/', firmName: firm.value, tier: 1, seated: 1 });
+firm.addEventListener('input', e => room.setFirmName(e.target.value));
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; chips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); room.setTier(+b.dataset.t); });
+window.room = room;
+</script></body></html>

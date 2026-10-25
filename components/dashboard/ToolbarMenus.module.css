@@ -1,0 +1,164 @@
+.root {
+  position: relative;
+}
+
+.chev {
+  transition: transform 0.15s ease;
+}
+
+[data-open] > .chev {
+  transform: rotate(180deg);
+}
+
+/* Figma "Dropdown · Date range / Compare / Export" */
+.menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  background: #1a1a1a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    0 16px 32px -4px rgba(0, 0, 0, 0.55);
+  font-family: var(--font);
+  line-height: normal;
+  transform-origin: top left;
+  animation: menu-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.section {
+  margin: 0;
+  padding: 6px 8px 4px;
+  color: #6e6e6e;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  outline: 0;
+  background: transparent;
+  color: #cfcfcf;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.item[data-two-line] {
+  padding: 7px 8px;
+}
+
+/* the selected option and the one under the pointer / keyboard share Figma's #242424 */
+.item:focus-visible,
+.item:focus,
+.item[aria-checked="true"] {
+  background: #242424;
+}
+
+.item[aria-checked="true"] .title {
+  color: #fff;
+}
+
+.item img {
+  flex: none;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.sub {
+  color: #7a7a7a;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.trail {
+  margin-left: auto;
+}
+
+.divider {
+  flex: none;
+  height: 1px;
+  margin: 4px 0;
+  background: #2b2b2b;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 8px 4px;
+  color: #6e6e6e;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.kbd {
+  padding: 1px 5px;
+  border: 1px solid #2e2e2e;
+  border-radius: 5px;
+  background: #232323;
+  color: #8a8a8a;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}
+
+.menu[data-align="right"] {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+
+.menu[data-placement="above"] {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform-origin: bottom left;
+  animation-name: menu-in-above;
+}
+
+.menu[data-placement="above"][data-align="right"] {
+  transform-origin: bottom right;
+}
+
+@keyframes menu-in-above {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}

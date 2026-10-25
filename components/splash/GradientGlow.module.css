@@ -1,0 +1,94 @@
+/* Sits in the bottom half of the screen, like the 1440×1024 Figma frame. */
+.glow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50%;
+  pointer-events: none;
+  animation: glow-in 600ms ease-out both;
+}
+
+/* Stretched past both sides so the glow spans the full width with no dark corners,
+   even at the far end of the drift. The art also overhangs the bottom, as in Figma. */
+.canvas {
+  position: absolute;
+  inset: 0 -20% -75.34% -20%;
+}
+
+.blob {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+/* ±4% sideways, ±2% up/down, 0.95–1.05 scale. Unequal durations so the mix never visibly repeats. */
+.blue {
+  animation-name: drift-blue;
+  animation-duration: 9s;
+}
+
+.violet {
+  animation-name: drift-violet;
+  animation-duration: 12s;
+}
+
+.mint {
+  animation-name: drift-mint;
+  animation-duration: 15s;
+}
+
+@keyframes glow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drift-blue {
+  0% {
+    transform: translate(-4%, 1%) scale(0.97);
+  }
+  50% {
+    transform: translate(1%, -2%) scale(1.05);
+  }
+  100% {
+    transform: translate(4%, 2%) scale(0.95);
+  }
+}
+
+@keyframes drift-violet {
+  0% {
+    transform: translate(4%, -1%) scale(1.04);
+  }
+  50% {
+    transform: translate(-2%, 2%) scale(0.95);
+  }
+  100% {
+    transform: translate(-4%, -2%) scale(1.02);
+  }
+}
+
+@keyframes drift-mint {
+  0% {
+    transform: translate(-2%, 2%) scale(0.95);
+  }
+  50% {
+    transform: translate(4%, 0) scale(1.03);
+  }
+  100% {
+    transform: translate(-4%, -2%) scale(1.05);
+  }
+}
+
+/* Reduced motion: the glow holds still and only fades. */
+@media (prefers-reduced-motion: reduce) {
+  .blob {
+    animation: none;
+  }
+}

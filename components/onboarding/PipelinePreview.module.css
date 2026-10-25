@@ -1,0 +1,237 @@
+.preview {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--font);
+  pointer-events: none;
+}
+
+.skeleton {
+  position: absolute;
+  left: -347.2px;
+  top: 80.9px;
+  width: 1068.9px;
+  height: 887px;
+}
+
+.topBar {
+  position: absolute;
+  left: 179.6px;
+  top: 5.9px;
+  width: 883.3px;
+  height: 37.9px;
+  max-width: none;
+}
+
+.content {
+  position: absolute;
+  left: 179.6px;
+  top: 49.7px;
+  width: 883.3px;
+  height: 831.3px;
+}
+
+.content span,
+.content div {
+  position: absolute;
+}
+
+/* skeleton pieces */
+.bar {
+  background: #1c1c1c;
+}
+
+.barHi {
+  background: #242424;
+}
+
+.chip {
+  border-radius: 5.2px;
+  background: #1a1a1a;
+}
+
+.cta {
+  border-radius: 5.9px;
+  background: #22314f;
+}
+
+.card {
+  overflow: hidden;
+  border: 0.74px solid #1f1f1f;
+  border-radius: 7.4px;
+  background: #121212;
+}
+
+/* "Revenue intensity" dot grid: centred, so the outer columns run off both edges */
+.content .dots {
+  display: flex;
+  justify-content: center;
+  gap: 2.23px;
+}
+
+.content .dotColumn {
+  position: static;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2.82px;
+  width: 8.9px;
+}
+
+.content .dot,
+.content .dotLit {
+  position: static;
+  width: 8.9px;
+  height: 8.9px;
+  border-radius: 1.5px;
+  background: #181818;
+}
+
+.content .dotLit {
+  background: #2a2a2a;
+  box-shadow:
+    inset 0 -1.5px 3px rgba(255, 255, 255, 0.12),
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.12);
+}
+
+/* "Pipeline by stage": the card in focus */
+.focus {
+  overflow: hidden;
+  border: 1.125px solid rgba(89, 131, 246, 0.8);
+  border-radius: 7.4px;
+  background: #121212;
+  box-shadow: 0 0 0 2.25px rgba(89, 131, 246, 0.16);
+}
+
+.focusTitle {
+  position: absolute;
+  left: 9.3px;
+  top: 9.3px;
+  margin: 0;
+  color: #fff;
+  font-size: 9.65px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.content .funnel {
+  position: absolute;
+  left: 53.8px;
+  top: 31.5px;
+  width: 204.2px;
+  height: 159.7px;
+}
+
+.funnel ellipse,
+.funnel path {
+  transition: fill 0.35s ease;
+}
+
+.content .legendRow {
+  left: 9.3px;
+  right: 9.3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 11px;
+  animation: swap-in 0.3s ease both;
+}
+
+.content .swatch {
+  position: static;
+  flex: none;
+  width: 7.4px;
+  height: 7.4px;
+  border-radius: 2.2px;
+  transition: background 0.35s ease;
+}
+
+.content .legendText {
+  position: static;
+  flex: 1;
+  color: #ededed;
+  font-size: 8.9px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.content .legendBar {
+  position: static;
+  flex: none;
+  width: 40.1px;
+  height: 5.2px;
+  border-radius: 2.2px;
+  background: #1c1c1c;
+}
+
+/* "Recent deals" */
+.content .tableHead {
+  left: -0.74px;
+  top: 36.4px;
+  width: 862.5px;
+  height: 29.7px;
+  background: #141414;
+}
+
+.content .rule {
+  left: -0.74px;
+  width: 862.5px;
+  height: 0.74px;
+  background: #1f1f1f;
+}
+
+.content .pill {
+  padding: 2.2px 5.9px;
+  border-radius: 4.5px;
+  font-size: 8.9px;
+  line-height: normal;
+  white-space: nowrap;
+  animation: swap-in 0.3s ease both;
+}
+
+/* edge fades into the panel's #121212 */
+.fadeTop,
+.fadeLeft,
+.fadeRight,
+.fadeBottom {
+  position: absolute;
+}
+
+.fadeTop {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 90px;
+  background: linear-gradient(to top, rgba(18, 18, 18, 0), #121212);
+}
+
+.fadeLeft {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 140px;
+  background: linear-gradient(to left, rgba(18, 18, 18, 0), #121212);
+}
+
+.fadeRight {
+  left: 536px;
+  top: 0;
+  bottom: 0;
+  width: 240px;
+  background: linear-gradient(to right, rgba(18, 18, 18, 0), #121212);
+}
+
+.fadeBottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 220px;
+  background: linear-gradient(to bottom, rgba(18, 18, 18, 0), #121212);
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}

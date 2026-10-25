@@ -1,0 +1,156 @@
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.count {
+  margin-left: 4px;
+  color: var(--fg-3);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the search box keeps Figma's 158px and gains a clear button */
+.search {
+  position: relative;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search:focus-within {
+  box-shadow: 0 0 0 2px rgba(89, 131, 246, 0.35);
+}
+
+.clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg-3);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.clear:hover {
+  background: #2a2a2a;
+  color: var(--fg);
+}
+
+.dateWrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.linkIcon {
+  margin-left: 2px;
+  opacity: 0.7;
+}
+
+.reset {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 8px;
+  background: #232323;
+  color: var(--fg-2);
+  font-size: 14px;
+  line-height: 1;
+  box-shadow:
+    0 0 0 0.5px #000,
+    inset 0 0 1px 0.5px rgba(255, 255, 255, 0.12);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.reset:hover {
+  background: #2b2b2b;
+  color: var(--fg);
+}
+
+.reset:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.trail {
+  margin-left: auto;
+}
+
+/* range changes: the old rows fade out, the new ones rise in */
+.rows {
+  transition: opacity 150ms ease;
+}
+
+.rows[data-phase="out"],
+.rows[data-phase="loading"] {
+  opacity: 0;
+}
+
+.mark {
+  border-radius: 3px;
+  background: rgba(89, 131, 246, 0.24);
+  color: inherit;
+}
+
+/* one inline run per cell, so highlighted pieces don't become flex items and the ellipsis still lands */
+.ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.emptyRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 16px 44px;
+  border-top: 0.8px solid #202020;
+  background: #101010;
+  text-align: center;
+}
+
+.emptyText {
+  margin: 0;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--fg);
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.quote {
+  quotes: "“" "”";
+}
+
+.emptyActions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rows {
+    transition: none;
+  }
+}

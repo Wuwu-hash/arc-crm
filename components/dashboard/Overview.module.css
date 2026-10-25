@@ -1,0 +1,508 @@
+/* ---------- banners (Figma "Banner · Explore with sample data" / "Viewing sample data") */
+.banner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid rgba(89, 131, 246, 0.35);
+  border-radius: 10px;
+  background: #131827;
+  animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bannerViewing {
+  border-color: #2b2b2b;
+  background: #161616;
+}
+
+/* head art is 23.9 x 20 in a 20px slot */
+.bannerPip {
+  flex: none;
+  width: 23.9px;
+  height: 20px;
+  max-width: none;
+  margin: 0 -1.9px;
+}
+
+.bannerCopy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bannerTitle,
+.bannerText {
+  margin: 0;
+  overflow: hidden;
+  line-height: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bannerTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg);
+  font-size: 13px;
+}
+
+.bannerText {
+  color: var(--fg-2);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.samplePill {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(89, 131, 246, 0.16);
+  color: #8cadff;
+  font-size: 11px;
+}
+
+.exploreButton {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  line-height: normal;
+  box-shadow:
+    inset 0 -1px 2px rgba(255, 255, 255, 0.12),
+    inset 0 1px 2px rgba(255, 255, 255, 0.16);
+  transition: background 0.15s ease;
+}
+
+.exploreButton:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.exploreButton:disabled {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.clearButton {
+  flex: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #28282a;
+  color: var(--fg-button-secondary);
+  font-size: 12px;
+  line-height: normal;
+  transition: background 0.15s ease;
+}
+
+.clearButton:hover {
+  background: #323234;
+}
+
+/* ---------- skeleton */
+.skel {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+  background: #1c1c1c;
+}
+
+.skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  transform: translateX(-100%);
+  animation: sweep 1.2s ease-in-out infinite;
+}
+
+/* values arriving */
+.live {
+  animation: rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.up {
+  color: #4adc80;
+}
+
+.down {
+  color: #d7444e;
+}
+
+/* ---------- pipeline by stage */
+.funnelBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 30px 12px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.funnel {
+  position: relative;
+  flex: none;
+  width: 299px;
+  height: 234px;
+}
+
+.funnel[data-loading="true"] {
+  filter: grayscale(1) brightness(0.35);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+.funnelTop {
+  position: absolute;
+  left: 1.02px;
+  top: 0;
+  width: 295.35px;
+  height: 32.94px;
+  max-width: none;
+}
+
+.tier {
+  position: absolute;
+  animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tier img {
+  display: block;
+  width: calc(100% - 0px);
+}
+
+.tierLabel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  color: #fff;
+  font-size: 14px;
+  line-height: normal;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.funnelLegend {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.funnelBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.funnelBlock:first-child {
+  padding-top: 0;
+}
+
+.funnelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 15px;
+  font-size: 12px;
+  line-height: normal;
+}
+
+.funnelName {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-2);
+}
+
+.funnelSwatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.funnelValue {
+  color: var(--fg-button-secondary);
+}
+
+/* ---------- recent deals table */
+.table {
+  overflow: hidden;
+  border: 0.8px solid #202020;
+  border-radius: 8px;
+  background: #161616;
+  box-shadow:
+    inset 0 -1px 2px rgba(255, 255, 255, 0.12),
+    inset 0 1px 2px rgba(255, 255, 255, 0.12);
+  font-size: 14px;
+  line-height: normal;
+}
+
+.headRow,
+.row {
+  display: grid;
+  grid-template-columns: 40px 200px 179px repeat(4, minmax(0, 1fr)) 156px 40px;
+  height: 54px;
+}
+
+.headRow {
+  color: var(--fg-2);
+}
+
+.headRow > * {
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  border-right: 0.8px solid #202020;
+}
+
+.headRow > .checkCell,
+.headRow > .moreCell {
+  border-right: 0;
+}
+
+.headRow > .checkCell {
+  border-right: 0.8px solid #202020;
+}
+
+.row {
+  background: #101010;
+  color: var(--fg);
+}
+
+.row[data-live="true"] {
+  animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.row > * {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 18px;
+  border-top: 0.8px solid #202020;
+  border-right: 0.8px solid #202020;
+  white-space: nowrap;
+}
+
+.row > *:last-child {
+  border-right: 0;
+}
+
+.checkCell {
+  justify-content: center;
+  padding: 0 !important;
+}
+
+.moreCell {
+  justify-content: center;
+  padding: 0 !important;
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  border: 0.8px solid #606060;
+  border-radius: 4px;
+  background: #161616;
+}
+
+.cellTxt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.muted {
+  color: var(--fg-2);
+}
+
+.status {
+  padding: 4px 6px;
+  border: 1px solid;
+  border-radius: 4px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 4px;
+  background: #232323;
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 1px 0.5px rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.progress[data-done="true"] {
+  color: #4ade80;
+}
+
+.rowMore {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.rowMore:hover {
+  background: #1c1c1c;
+}
+
+/* ---------- KPI info tooltips: above the ⓘ, pointer down to it */
+.infoWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.infoButton {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: -3px;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.infoButton:hover,
+.infoButton:focus-visible {
+  background: #1c1c1c;
+}
+
+.info {
+  position: absolute;
+  z-index: 30;
+  right: -14px;
+  bottom: calc(100% + 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 250px;
+  padding: 12px;
+  border: 1px solid #2c2c2c;
+  border-radius: 10px;
+  background: #161616;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.5),
+    inset 0 1px 2px rgba(255, 255, 255, 0.08);
+  text-align: left;
+  white-space: normal;
+  animation: rise 0.15s ease-out both;
+}
+
+.infoTitle {
+  color: var(--fg);
+  font-size: 12px;
+  line-height: normal;
+}
+
+.infoText {
+  color: var(--fg-2);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.infoNote {
+  color: var(--fg-4);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.infoRule {
+  height: 1px;
+  background: var(--input-border);
+}
+
+.infoFoot {
+  display: flex;
+  justify-content: space-between;
+  color: var(--fg-4);
+  font-size: 11px;
+  line-height: normal;
+}
+
+.infoFoot span:last-child {
+  color: var(--fg-button-secondary);
+}
+
+.infoPointer {
+  position: absolute;
+  right: 19px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid #2c2c2c;
+  border-bottom: 1px solid #2c2c2c;
+  background: #161616;
+  transform: rotate(45deg);
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.6;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel::after,
+  .funnel[data-loading="true"] {
+    animation: none;
+  }
+}
+
+/* tablet: the deals table keeps its columns and scrolls sideways */
+@media (max-width: 1100px) {
+  .table {
+    overflow-x: auto;
+  }
+
+  .headRow,
+  .row {
+    min-width: 1000px;
+  }
+}

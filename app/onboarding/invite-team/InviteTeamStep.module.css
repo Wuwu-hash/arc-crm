@@ -1,0 +1,322 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Invite by email: input with the role picker tucked inside, then the Invite button */
+.inviteRow {
+  display: flex;
+  gap: 8px;
+}
+
+.emailControl {
+  flex: 1;
+  min-width: 0;
+  padding-right: 10px;
+}
+
+.roleSlot {
+  display: flex;
+  align-self: stretch;
+  padding-left: 10px;
+  border-left: 1px solid var(--input-border);
+}
+
+/* ready (there's an email to send): a soft accent tint, so it reads as live without
+   competing with the primary Continue button below */
+.inviteButton {
+  flex: none;
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgba(89, 131, 246, 0.16);
+  color: #a9c0ff;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px rgba(89, 131, 246, 0.38);
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.inviteButton:hover:not(:disabled) {
+  background: rgba(89, 131, 246, 0.24);
+  color: #c4d4ff;
+}
+
+.inviteButton:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.inviteButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.inviteButton:disabled {
+  background: var(--button-secondary);
+  color: var(--fg-5);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Invited list */
+.invited {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--input);
+}
+
+.invitee {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  /* backwards, not both: once the slide-in ends the row stops being its own layer,
+     so an open role menu isn't painted under the rows that come after it */
+  animation: row-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.invitee + .invitee {
+  border-top: 1px solid #1f1f1f;
+}
+
+/* and the row with an open menu sits above its neighbours regardless */
+.invitee[data-menu-open="true"] {
+  position: relative;
+  z-index: 2;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.email {
+  overflow: hidden;
+  color: var(--fg-input);
+  font-size: 13px;
+  line-height: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sent {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-2);
+  font-size: 11px;
+  line-height: normal;
+}
+
+/* 8px icon, 24px hit area */
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -8px -8px -8px -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.remove:hover {
+  background: #1c1c1c;
+}
+
+.remove img {
+  max-width: none;
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.inlineLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+}
+
+.inlineLink:hover {
+  color: var(--accent-hover);
+}
+
+.copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.copy:hover {
+  color: var(--accent-hover);
+}
+
+.linkNote {
+  color: var(--fg-3);
+}
+
+/* Back + Continue, then Skip centred under them */
+.footerActions {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.skip {
+  align-self: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-2);
+  font-size: 13px;
+  transition: color 0.15s ease;
+}
+
+.skip:hover {
+  color: var(--fg);
+}
+
+/* Preview: the room above, the seat counter card under it (Figma: room 170–619, card from 671) */
+.room {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 364px);
+  bottom: calc(50% - 147px);
+}
+
+.seats {
+  position: absolute;
+  left: 17px;
+  right: 17px;
+  top: calc(50% + 167px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid #242424;
+  border-radius: 14px;
+  background: #161616;
+}
+
+.stack {
+  display: flex;
+  flex: none;
+}
+
+.stackAvatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-right: -8px;
+  border-radius: 50%;
+  background: #ffdbb8;
+  box-shadow: 0 0 0 2px #161616;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  object-fit: cover;
+  animation: row-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stackAvatar:last-child {
+  margin-right: 0;
+}
+
+.stackAvatar[data-you] {
+  background: #2a2a2a;
+  color: var(--fg-2);
+}
+
+.stackAvatar[data-more] {
+  background: #242424;
+  color: var(--fg-2);
+}
+
+.seatsText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.seatsTitle,
+.seatsHint {
+  margin: 0;
+  overflow: hidden;
+  line-height: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.seatsTitle {
+  color: var(--fg);
+  font-size: 14px;
+}
+
+.seatsHint {
+  color: var(--fg-2);
+  font-size: 12px;
+}
+
+.pending {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(206, 165, 0, 0.12);
+  color: #e5c64a;
+  font-size: 11px;
+  line-height: normal;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

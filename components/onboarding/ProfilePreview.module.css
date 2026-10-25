@@ -1,0 +1,373 @@
+.preview {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--font);
+  pointer-events: none;
+}
+
+/* Figma: 950 x 789 at (84, 99) in a 1008px panel. Pinned to the bottom so the "You" row
+   never drops out of view on shorter windows; the top runs off instead. */
+.skeleton,
+.youSlot {
+  position: absolute;
+  left: 84px;
+  bottom: clamp(40px, calc(100% - 888px), 120px);
+  width: 950.4px;
+  height: 788.7px;
+}
+
+.skeleton {
+  border: 1px solid #262626;
+  border-radius: 14px;
+  background: #0e0e0e;
+}
+
+.skeleton span,
+.skeleton div {
+  position: absolute;
+}
+
+.bar {
+  background: #1c1c1c;
+}
+
+.barHi {
+  background: #242424;
+}
+
+.chip {
+  border-radius: 4.6px;
+  background: #1a1a1a;
+}
+
+.cta {
+  border-radius: 5.3px;
+  background: #22314f;
+}
+
+.card {
+  overflow: hidden;
+  border: 0.66px solid #1f1f1f;
+  border-radius: 6.6px;
+  background: #121212;
+}
+
+.rule {
+  left: 0;
+  right: 0;
+  height: 0.66px;
+  background: #1f1f1f;
+}
+
+/* ---------- sidebar */
+.sidebar {
+  left: 5.3px;
+  top: 5.3px;
+  width: 145.2px;
+  height: 778.1px;
+  border: 0.66px solid #202020;
+  border-radius: 7.9px;
+  background: #161616;
+}
+
+.workspace {
+  left: 7.9px;
+  top: 6.6px;
+  display: flex;
+  align-items: center;
+  gap: 5.3px;
+  width: 129.4px;
+  height: 23.8px;
+  padding: 4px;
+}
+
+.skeleton .wsMark,
+.skeleton .wsName {
+  position: static;
+}
+
+.wsMark {
+  display: grid;
+  place-items: center;
+  width: 15.8px;
+  height: 15.8px;
+  border-radius: 4.6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 5.9px;
+  font-weight: 600;
+}
+
+.wsName {
+  color: #fff;
+  font-size: 9.2px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.navRow {
+  left: 7.9px;
+  width: 129.4px;
+  height: 19.8px;
+  border-radius: 5.3px;
+}
+
+.navRow[data-active] {
+  background: #1c1c1c;
+}
+
+.navBar {
+  border-radius: 2.6px;
+  background: #1c1c1c;
+}
+
+.navRow[data-active] .navBar {
+  background: #242424;
+}
+
+.pipCard {
+  left: 7.9px;
+  top: 572.9px;
+  width: 129.4px;
+  height: 149.2px;
+  overflow: hidden;
+  border: 0.66px solid #1c1c1c;
+  border-radius: 7.9px;
+  background: #101010;
+}
+
+.pipArt {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 71.3px;
+  background: #171717;
+}
+
+.pipHi {
+  left: 7.9px;
+  top: 77.5px;
+  color: #fff;
+  font-size: 8.6px;
+  font-weight: 500;
+  line-height: 11px;
+  white-space: nowrap;
+}
+
+.sideRule {
+  left: 7.9px;
+  top: 731.3px;
+  width: 129.4px;
+  height: 0.66px;
+  background: #202020;
+}
+
+/* ---------- top bar */
+.topBar {
+  left: 159.7px;
+  top: 5.3px;
+  width: 785.4px;
+  height: 33.7px;
+  border: 0.66px solid #202020;
+  border-radius: 7.9px;
+  background: #161616;
+}
+
+.dotBtn {
+  top: 8.6px;
+  width: 15.8px;
+  height: 15.8px;
+  border-radius: 50%;
+  background: #1c1c1c;
+}
+
+.topAvatar {
+  left: 761.6px;
+  top: 8.6px;
+  box-shadow: 0 0 0 1px rgba(89, 131, 246, 0.5);
+}
+
+/* ---------- content */
+.content {
+  left: 159.7px;
+  top: 44.2px;
+  width: 785.4px;
+  height: 739.2px;
+  overflow: hidden;
+  border: 0.66px solid #202020;
+  border-radius: 7.9px;
+  background: #161616;
+}
+
+.skeleton .dots {
+  display: flex;
+  justify-content: center;
+  gap: 1.9px;
+}
+
+.skeleton .dotColumn,
+.skeleton .dot,
+.skeleton .dotLit {
+  position: static;
+}
+
+.dotColumn {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2.4px;
+  width: 8px;
+}
+
+.dot,
+.dotLit {
+  width: 8px;
+  height: 8px;
+  border-radius: 1.3px;
+  background: #181818;
+}
+
+.dotLit {
+  background: #2a2a2a;
+}
+
+.funnel {
+  position: absolute;
+  left: 48.8px;
+  top: 29px;
+  width: 181.6px;
+  height: 142px;
+}
+
+.tableHead {
+  left: 0;
+  top: 33px;
+  width: 100%;
+  height: 26.4px;
+  background: #141414;
+}
+
+/* ---------- edge fades into the panel's #121212 (Figma "Fade · right" / "Fade · bottom") */
+.fadeRight,
+.fadeBottom {
+  position: absolute;
+}
+
+.fadeRight {
+  left: 536px;
+  top: 0;
+  bottom: 0;
+  width: 240px;
+  background: linear-gradient(to right, rgba(18, 18, 18, 0), #121212);
+}
+
+.fadeBottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 220px;
+  background: linear-gradient(to bottom, rgba(18, 18, 18, 0), #121212);
+}
+
+/* ---------- "You": the row in focus, mirroring the form */
+.you {
+  position: absolute;
+  left: 13.2px;
+  top: 747.1px;
+  display: flex;
+  align-items: center;
+  gap: 5.3px;
+  width: 129.4px;
+  height: 27.7px;
+  padding: 0 5.3px;
+  border: 1px solid rgba(89, 131, 246, 0.3);
+  border-radius: 6.6px;
+  background: #1a1a1a;
+  box-shadow:
+    0 0 0 2px rgba(89, 131, 246, 0.12),
+    0 0 14px rgba(89, 131, 246, 0.28);
+  pointer-events: auto;
+}
+
+.youAvatar,
+.topAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #3d3d3d;
+  color: #ececec;
+  font-size: 6.6px;
+  font-weight: 600;
+  object-fit: cover;
+}
+
+.youAvatar[data-empty],
+.topAvatar[data-empty] {
+  background: #292929;
+}
+
+.topAvatar {
+  position: absolute;
+  font-size: 5.6px;
+}
+
+.youText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: normal;
+}
+
+/* long names end in an ellipsis; the full name is in the row's title */
+.youName,
+.youRole {
+  overflow: hidden;
+  max-width: 92px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.youName {
+  color: #fff;
+  font-size: 8.6px;
+}
+
+.youRole {
+  color: #a1a1a1;
+  font-size: 7.3px;
+}
+
+.youRoleEmpty {
+  color: #6b6b6b;
+}
+
+.youBar {
+  display: block;
+  border-radius: 2.5px;
+  background: #333;
+}
+
+/* every value swaps in live (no debounce) with a 150ms fade */
+.swap {
+  animation: swap-in 150ms ease-out both;
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap {
+    animation: none;
+  }
+}
+
+.skeleton .topAvatar > * {
+  position: static;
+}

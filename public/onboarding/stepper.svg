@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="84" height="18" viewBox="0 0 84 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Stepper">
+<rect x="0.5" y="0.5" width="83" height="17" rx="8.5" fill="#141414"/>
+<rect x="0.5" y="0.5" width="83" height="17" rx="8.5" stroke="#222222"/>
+<rect id="Rectangle" x="7" y="6" width="22" height="6" rx="3" fill="white"/>
+<circle id="Ellipse" cx="38" cy="9" r="3" fill="#3A3A3A"/>
+<circle id="Ellipse_2" cx="50" cy="9" r="3" fill="#3A3A3A"/>
+<circle id="Ellipse_3" cx="62" cy="9" r="3" fill="#3A3A3A"/>
+<circle id="Ellipse_4" cx="74" cy="9" r="3" fill="#3A3A3A"/>
+</g>
+</svg>

@@ -1,0 +1,293 @@
+.page {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* the empty dashboard, out of focus until you step into it */
+.dashboard {
+  position: absolute;
+  inset: 0;
+  filter: blur(7px);
+  transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  animation: fade-in 0.4s ease both;
+  transition: opacity 0.45s ease;
+}
+
+.page[data-leaving="true"] .dashboard {
+  filter: blur(0);
+}
+
+.page[data-leaving="true"] .scrim {
+  opacity: 0;
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+}
+
+/* Figma "Review card" */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 480px;
+  padding: 28px 28px 24px;
+  border: 1px solid var(--input-border);
+  border-radius: 18px;
+  background: #161616;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    0 24px 48px rgba(0, 0, 0, 0.5);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.page[data-leaving="true"] .card {
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Pip waving: the art is 56 x 49 and overhangs its 48px slot a little on each side */
+.pip {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+
+.pipArt {
+  position: absolute;
+  left: -4.04px;
+  top: 0;
+  width: 56.08px;
+  height: 48.9px;
+  max-width: none;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #28282a;
+  box-shadow:
+    0 0 0 0.5px #000,
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  transition: background 0.15s ease;
+}
+
+.close:hover {
+  background: #323234;
+}
+
+.close img {
+  max-width: none;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  color: var(--fg);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+/* recap table */
+.recap {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #222;
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 47px;
+  padding: 14px 16px;
+}
+
+.row + .row {
+  border-top: 1px solid #1f1f1f;
+}
+
+.row dt {
+  flex: none;
+  width: 104px;
+  color: var(--fg-2);
+  font-size: 12px;
+  line-height: normal;
+}
+
+.value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--fg-input);
+  font-size: 13px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.value[data-gap="wide"] {
+  gap: 10px;
+  font-size: 12px;
+}
+
+.value[data-gap="tight"] {
+  gap: 6px;
+}
+
+.firmLogo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #fff;
+  object-fit: cover;
+}
+
+.firmLogo[data-initials] {
+  background: var(--accent);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.copy {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -4px -4px -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.copy:hover {
+  background: #1c1c1c;
+}
+
+.muted {
+  color: var(--fg-4);
+}
+
+.stack {
+  display: flex;
+}
+
+.stackAvatar {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: -6px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--panel);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.stackAvatar:last-child {
+  margin-right: 0;
+}
+
+.trial {
+  margin: 0;
+  color: var(--fg-4);
+  font-size: 12px;
+  line-height: normal;
+  text-align: center;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+/* the filled icon pops in when the link is copied */
+.copyIcon {
+  animation: icon-swap 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.copiedIcon {
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  -webkit-mask: url("/dashboard/copy-2-filled.svg") center / contain no-repeat;
+  mask: url("/dashboard/copy-2-filled.svg") center / contain no-repeat;
+}
+
+@keyframes icon-swap {
+  from {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}

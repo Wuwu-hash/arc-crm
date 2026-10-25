@@ -1,0 +1,93 @@
+.templates {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Template card: Figma "Template · …" */
+.template {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--input);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.template:hover {
+  border-color: #313131;
+}
+
+.template:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(89, 131, 246, 0.08);
+}
+
+.template:has(input:focus-visible) {
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.name {
+  color: var(--fg);
+  font-size: 14px;
+  line-height: normal;
+}
+
+.stages {
+  overflow: hidden;
+  color: var(--fg-2);
+  font-size: 12px;
+  line-height: normal;
+  text-overflow: ellipsis;
+  transition: color 0.15s ease;
+}
+
+.template:has(input:checked) .stages {
+  color: #b9c8f5;
+}
+
+.radio {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--stepper-dot);
+  border-radius: 50%;
+  transition: border-color 0.15s ease;
+}
+
+/* the filled radio covers the ring exactly, so the grey outline can't show around it */
+.template:has(input:checked) .radio {
+  border-color: transparent;
+}
+
+.radioOn {
+  position: absolute;
+  top: -1.5px;
+  left: -1.5px;
+  width: 16px;
+  height: 16px;
+  max-width: none;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.15s ease,
+    transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.template:has(input:checked) .radioOn {
+  opacity: 1;
+  transform: none;
+}

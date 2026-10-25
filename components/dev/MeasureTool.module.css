@@ -1,0 +1,52 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.box {
+  position: fixed;
+  outline: 1px solid #f24822;
+}
+
+.box[data-kind="selected"] {
+  outline-color: #0d99ff;
+}
+
+.size {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 3px 5px;
+  border-radius: 3px;
+  background: #f24822;
+  color: #fff;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.box[data-kind="selected"] .size {
+  background: #0d99ff;
+}
+
+.line {
+  position: fixed;
+  background: #f24822;
+}
+
+.value {
+  position: fixed;
+  translate: -50% -50%;
+  padding: 3px 5px;
+  border-radius: 3px;
+  background: #f24822;
+  color: #fff;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

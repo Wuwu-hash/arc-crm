@@ -1,0 +1,658 @@
+/* ---------- sidebar pill */
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #333 !important;
+  border-radius: 10px;
+  background: linear-gradient(to bottom, #292929, #1a1a1a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--fg);
+  transition: border-color 0.15s ease, filter 0.15s ease;
+}
+
+.pill:hover {
+  filter: brightness(1.12);
+}
+
+.pill[aria-expanded="true"] {
+  border-color: #3f3f3f !important;
+}
+
+.pillLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: normal;
+  text-align: left;
+}
+
+.pillCount {
+  color: var(--fg-2);
+  font-size: 11px;
+  line-height: normal;
+}
+
+/* 4 x 8 chevron drawn in a 5.4 x 9.4 box */
+.chevron {
+  flex: none;
+  width: 5.4px;
+  height: 9.4px;
+  max-width: none;
+  margin: 0 -0.7px;
+}
+
+/* ---------- pop-out: beside the sidebar, bottom edge lined up with the pill's (top set in code) */
+.card {
+  position: fixed;
+  z-index: 50;
+  left: 235px;
+  top: 8px;
+  width: 340px;
+  max-height: calc(100dvh - 16px);
+  overflow: hidden auto;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  background: #161616;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    0 24px 48px rgba(0, 0, 0, 0.5);
+  transform-origin: top left;
+  will-change: transform, opacity;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 16px 16px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 8px;
+  background: #28282a;
+  box-shadow:
+    0 0 0 0.5px #000,
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  transition: background 0.15s ease;
+}
+
+.close:hover {
+  background: #323234;
+}
+
+.close img {
+  max-width: none;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 4px;
+}
+
+.title,
+.subtitle {
+  margin: 0;
+}
+
+.title {
+  color: var(--fg);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.subtitle {
+  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  /* no width, but a transparent colour: otherwise it defaults to the white text colour and the
+     highlight's border animates in from white, flashing a ring as you move between steps */
+  border: 0 solid transparent !important;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 14px;
+  line-height: normal;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.step:not(:disabled):hover {
+  background: #1c1c1c;
+}
+
+/* hovered (or focused) step: the row lights up, rows stay 38px */
+.step[data-selected="true"]:not(:disabled) {
+  background: #202020;
+}
+
+.step:disabled {
+  cursor: default;
+}
+
+.mark {
+  flex: none;
+}
+
+.todo {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.4px dashed #444;
+  border-radius: 50%;
+  transition: border-color 0.15s ease;
+}
+
+/* the next action: its ring alone turns blue */
+.step[data-next="true"] .todo {
+  border-style: solid;
+  border-color: var(--accent);
+}
+
+.stepLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.step[data-done="true"] .stepLabel {
+  color: var(--fg-4);
+  text-decoration: line-through;
+}
+
+/* head art is 21.8 x 18 in an 18px slot */
+.pipHead {
+  flex: none;
+  width: 21.8px;
+  height: 18px;
+  max-width: none;
+  margin: 0 -1.9px;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px 0;
+  border-top: 1px solid #222;
+}
+
+.meterLabel {
+  color: var(--accent);
+  font-size: 12px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.track {
+  flex: 1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--input-border);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tour {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: #232323;
+  color: var(--fg-button-secondary);
+  font-size: 13px;
+  transition: background 0.15s ease;
+}
+
+.tour:hover {
+  background: #2b2b2b;
+}
+
+/* ---------- step preview, to the right of the pop-out (Figma x 587) */
+.preview {
+  position: fixed;
+  z-index: 49;
+  left: 587px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 272px;
+  padding: 12px 12px 14px;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  background: #161616;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    0 24px 48px rgba(0, 0, 0, 0.5);
+  animation: preview-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.previewArt {
+  position: relative;
+  flex: none;
+  height: 128px;
+  overflow: hidden;
+  border: 1px solid #1f1f1f;
+  border-radius: 10px;
+  background: #101010;
+}
+
+.previewRow {
+  position: absolute;
+  left: 13px;
+  display: flex;
+  gap: 8px;
+}
+
+.previewLines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 3px;
+}
+
+.previewLines span {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+}
+
+.previewLines span:last-child {
+  width: 54px;
+  height: 6px;
+  border-radius: 3px;
+  background: #1c1c1c;
+}
+
+.previewCta {
+  position: absolute;
+  left: 158px;
+  top: 13px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--accent);
+  box-shadow: 0 4px 14px rgba(89, 131, 246, 0.35);
+  color: #fff;
+  font-size: 11px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.previewText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 2px;
+}
+
+.previewTitle,
+.previewCopy {
+  margin: 0;
+}
+
+.previewTitle {
+  color: var(--fg);
+  font-size: 14px;
+  line-height: normal;
+}
+
+.previewCopy {
+  color: var(--fg-2);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+/* two equal buttons filling the card (same padding, so flex gives them the same width) */
+.previewActions {
+  display: flex;
+  gap: 6px;
+}
+
+.previewPrimary,
+.previewLater {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 30px;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.previewPrimary {
+  padding: 0 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+}
+
+.previewPrimary:hover {
+  background: var(--accent-hover);
+}
+
+.previewLater {
+  padding: 0 8px;
+  background: #232323;
+  color: var(--fg-button-secondary);
+  font-size: 13px;
+}
+
+.previewLater:hover {
+  background: #2b2b2b;
+}
+
+/* ---------- preview pictures */
+/* one column, centred top to bottom in the picture (Figma: 9px between blocks) */
+.artImport {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 220px;
+  transform: translateY(-50%);
+}
+
+.artImporting {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.artMatches {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.artFileRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.artFile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 6px;
+  background: #1c1c1c;
+  color: var(--fg-button-secondary);
+  font-size: 11px;
+  line-height: normal;
+}
+
+.artFileIcon {
+  width: 10px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--success);
+}
+
+.artTagBlue,
+.artTagGreen,
+.artTagGrey {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.artTagBlue {
+  background: rgba(89, 131, 246, 0.16);
+  color: #8caeff;
+}
+
+.artTagGreen {
+  background: rgba(79, 216, 162, 0.12);
+  color: var(--success);
+  font-size: 8px;
+}
+
+.artTagGrey {
+  background: #2a2a2a;
+  color: var(--fg-2);
+}
+
+.artProgress {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: #1c1c1c;
+}
+
+.artProgress span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.artCaption {
+  color: var(--fg-4);
+  font-size: 10px;
+  line-height: normal;
+}
+
+.artMatch {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.artPerson {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.artLines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.artLines span {
+  height: 6px;
+  border-radius: 3px;
+  background: #3a3a3a;
+}
+
+.artLines span:last-child {
+  width: 48px;
+  height: 4px;
+  border-radius: 2px;
+  background: #242424;
+}
+
+.artMailboxes {
+  position: absolute;
+  left: 13px;
+  top: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.artMailbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 106px;
+  padding: 10px;
+  border: 1px solid #262626;
+  border-radius: 8px;
+  background: #1c1c1c;
+  color: var(--fg-button-secondary);
+  font-size: 11px;
+  line-height: normal;
+}
+
+.artGmail {
+  width: 15.92px;
+  height: 11.94px;
+  margin: 2px 0;
+  background: url("/dashboard/previews/gmail.svg") center / 100% 100% no-repeat;
+  -webkit-mask: url("/dashboard/previews/gmail-mask.svg") center / 100% 100% no-repeat;
+  mask: url("/dashboard/previews/gmail-mask.svg") center / 100% 100% no-repeat;
+}
+
+.artThread {
+  position: absolute;
+  left: 13px;
+  top: 58px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 220px;
+  height: 60px;
+  padding: 8px 10px;
+  border: 1px solid #202020;
+  border-radius: 8px;
+  background: #141414;
+}
+
+.artThreadHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.artThreadHead .artLines {
+  gap: 5px;
+}
+
+.artThreadHead .artLines span:last-child {
+  width: 70px;
+}
+
+.artThread .artTagBlue {
+  align-self: flex-start;
+}
+
+.artBubble {
+  position: absolute;
+  left: 74px;
+  top: 13px;
+  padding: 6px 9px;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px 10px 3px 10px;
+  background: #1c1c1c;
+  color: #adadad;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.artPip {
+  position: absolute;
+  left: 13px;
+  top: 46px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  color: #fff;
+  font-size: 10px;
+  line-height: normal;
+}
+
+.artPip img {
+  max-width: none;
+}
+
+.artBar {
+  position: absolute;
+  left: 35px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.artChips {
+  position: absolute;
+  left: 35px;
+  top: 95px;
+  display: flex;
+  gap: 6px;
+}
+
+/* invisible bridge over the 12px gap, so moving from the row to the card doesn't close it */
+.preview::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 14px;
+}
+
+@keyframes preview-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+/* tablet: the sidebar is a 60px rail, so the pill is just its ring and the cards sit closer */
+@media (max-width: 1100px) {
+  .pill {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .pillLabel,
+  .pillCount,
+  .chevron {
+    display: none;
+  }
+
+  .card {
+    left: 76px;
+  }
+
+  .preview {
+    left: 428px;
+  }
+}

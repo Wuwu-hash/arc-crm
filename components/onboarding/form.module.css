@@ -1,0 +1,309 @@
+/* Shared form pieces for every onboarding step. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  color: var(--fg);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 32px;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.required {
+  margin-left: 2px;
+  color: var(--accent);
+}
+
+.optional {
+  color: var(--fg-5);
+}
+
+.hint {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Input shell: wraps the native control so badges and chevrons can sit inside. */
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: var(--input);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.control:hover {
+  border-color: #313131;
+}
+
+.control:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+.control[data-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger-ring);
+}
+
+.control[data-readonly="true"] {
+  background: var(--input-readonly);
+}
+
+.control[data-readonly="true"]:hover {
+  border-color: var(--input-border);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-input);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.input::placeholder {
+  color: var(--fg-5);
+}
+
+.input[readonly] {
+  color: var(--fg-2);
+  cursor: default;
+}
+
+/* the control already shows focus, so the native outline would double up */
+.input:focus-visible {
+  outline: 0;
+}
+
+.select {
+  composes: input;
+  appearance: none;
+  padding-right: 20px;
+  cursor: pointer;
+}
+
+.select option {
+  background: #161616;
+  color: var(--fg-input);
+}
+
+.select[data-empty="true"] {
+  color: var(--fg-5);
+}
+
+.chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 9.4px;
+  height: 5.4px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--success);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+/* Buttons
+   Primary (Figma "Continue to my dashboard"): 14px type, 14 x 12 padding, accent fill with a soft
+   inner highlight top and bottom. Back matches its height so the pair lines up. */
+/* Back + Continue row on steps 02 onwards */
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.back {
+  flex: none;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--button-secondary);
+  color: var(--fg-button-secondary);
+  font-size: 14px;
+  line-height: normal;
+  transition: background 0.15s ease;
+}
+
+.back:hover {
+  background: #2b2b2b;
+}
+
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  line-height: normal;
+  box-shadow:
+    inset 0 -4px 4px rgba(255, 255, 255, 0.12),
+    inset 0 4px 4px rgba(255, 255, 255, 0.12);
+  transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.primary:hover {
+  background: var(--accent-hover);
+}
+
+.primary:active {
+  transform: scale(0.99);
+}
+
+.primary[aria-busy="true"] {
+  opacity: 0.8;
+  cursor: progress;
+}
+
+/* waiting on required fields */
+.primary:disabled:not([aria-busy="true"]) {
+  background: #232323;
+  color: var(--fg-5);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--button-secondary);
+  color: var(--fg-button-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.secondary:hover {
+  background: #2b2b2b;
+}
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg-2);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ghost:hover {
+  background: #181818;
+  color: var(--fg);
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.control[data-open="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+.chevron {
+  transition: transform 0.15s ease;
+}
+
+.chevron[data-open="true"] {
+  transform: translateY(-50%) rotate(180deg);
+}

@@ -1,0 +1,988 @@
+/* Figma "Dashboard": 8px gutter, 220px sidebar, 14px gap, main column. */
+.shell {
+  display: flex;
+  gap: 14px;
+  height: 100dvh;
+  padding: 8px;
+  overflow: hidden;
+  background: var(--bg);
+  font-size: 14px;
+}
+
+.shell button {
+  border: 0;
+}
+
+.shell input {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-button-secondary);
+  font-size: 12px;
+}
+
+.shell input::placeholder {
+  color: var(--fg-button-secondary);
+}
+
+/* soft top + bottom highlight shared by the raised surfaces */
+.kpi,
+.chart,
+.deals,
+.dealsBody {
+  box-shadow:
+    inset 0 -1px 2px rgba(255, 255, 255, 0.12),
+    inset 0 1px 2px rgba(255, 255, 255, 0.12);
+}
+
+.rule {
+  flex: none;
+  width: 100%;
+  height: 2px;
+  margin: 0;
+  border: 0;
+  background: #202020;
+  box-shadow: inset 0 0.5px 0.5px #000;
+}
+
+/* ---------- sidebar */
+/* Figma: nav, divider, then the bottom block, 16px apart. Nothing ever squeezes: on short
+   screens the whole sidebar scrolls; on tall ones the bottom block settles at the bottom. */
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 16px;
+  width: 220px;
+  padding: 12px 0 16px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border: 1px solid #202020;
+  border-left: 0;
+  border-radius: 12px;
+  background: #161616;
+}
+
+.sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.sideTop {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* the divider above the bottom block takes up any spare height */
+.sideSplit {
+  margin-top: auto !important;
+}
+
+.brand {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 8px;
+}
+
+.iconButtonSm {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: 4px;
+  background: #28282a;
+}
+
+.nav,
+.navBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+
+.navGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.navLabel {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 12px;
+  line-height: normal;
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* active item: a 3px accent bar sits in the gutter, so the item shifts left by its width */
+.navRow[data-active="true"] {
+  margin-left: -7px;
+}
+
+.navBar {
+  flex: none;
+  width: 3px;
+  height: 25px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.navItem {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  overflow: hidden;
+  border-radius: 8px;
+  color: var(--fg-2);
+  font-size: 14px;
+  line-height: normal;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.navItem:hover {
+  background: #1c1c1c;
+  color: var(--fg);
+}
+
+.navRow[data-active="true"] .navItem {
+  border: 0.8px solid #070707;
+  background: #232323;
+  color: var(--fg);
+  box-shadow:
+    inset 0 -1px 4px rgba(255, 255, 255, 0.08),
+    inset 0 1px 4px rgba(255, 255, 255, 0.08);
+}
+
+/* blue glow bleeding in from the active bar */
+.navGlow {
+  position: absolute;
+  left: -36px;
+  top: 50%;
+  width: 80.8px;
+  height: 91.2px;
+  max-width: none;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.navIcon {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.navPip {
+  flex: none;
+  width: 23.9px;
+  height: 20px;
+  max-width: none;
+  margin: 0 -1.9px;
+}
+
+.sideBottom {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pillWrap {
+  width: 100%;
+  padding: 0 12px;
+}
+
+/* Meet Pip card */
+.promo {
+  position: relative;
+  width: 195px;
+  height: 227px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #101010;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8);
+  opacity: 0.92;
+}
+
+.promoArt {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 207px;
+  height: 160px;
+  overflow: hidden;
+  transform: translateX(calc(-50% + 1px));
+  -webkit-mask-image: url("/dashboard/pip-promo-mask.svg");
+  mask-image: url("/dashboard/pip-promo-mask.svg");
+  -webkit-mask-size: 356px 180px;
+  mask-size: 356px 180px;
+  -webkit-mask-position: -75px -42px;
+  mask-position: -75px -42px;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.promoPhoto {
+  position: absolute;
+  left: -0.36%;
+  top: -68.36%;
+  width: 100%;
+  height: 162.5%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.promoPip {
+  position: absolute;
+  left: calc(50% - 2.5px - 49.5px - 10.5px - 10px);
+  top: calc(50% - 15.8px - 45.6px - 18.6px);
+  width: 140.2px;
+  height: 122.3px;
+  max-width: none;
+}
+
+.promoClose {
+  position: absolute;
+  left: 173px;
+  top: 10px;
+}
+
+.promoBody {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+}
+
+.promoText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.promoTitle,
+.promoCopy {
+  margin: 0;
+}
+
+.promoTitle {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.promoCopy {
+  color: #b2b2b2;
+}
+
+.promoButton {
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #28282a;
+  color: var(--fg);
+  font-size: 12px;
+  box-shadow:
+    inset 0 -4px 4px rgba(255, 255, 255, 0.04),
+    inset 0 4px 4px rgba(255, 255, 255, 0.04);
+}
+
+.meWrap {
+  width: 100%;
+  padding: 0 12px;
+}
+
+.me {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 40px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #28282a;
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 1px 0.5px rgba(255, 255, 255, 0.12);
+}
+
+.meLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.meAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: #ffdbb8;
+  object-fit: cover;
+}
+
+.meAvatar[data-initials] {
+  background: #3a3a3a;
+  color: var(--fg);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.meText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+  line-height: normal;
+}
+
+.meName {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.meRole {
+  overflow: hidden;
+  color: var(--fg-2);
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- main column */
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.topBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 51px;
+  padding: 12px 10px;
+  border: 0.8px solid #202020;
+  border-radius: 12px;
+  background: #161616;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 256px;
+  padding: 6px 24px 6px 6px;
+  border-radius: 8px;
+  background: #232323;
+  box-shadow:
+    0 0 0 0.5px #000,
+    inset 0 0 1px 0.5px rgba(255, 255, 255, 0.12);
+}
+
+/* opens the ⌘K panel; looks like the Figma input */
+.search {
+  color: var(--fg-button-secondary);
+  font-size: 12px;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+
+.search:hover {
+  background: #282828;
+}
+
+.search:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.searchText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.searchKbd {
+  flex: none;
+  margin-right: -18px;
+  padding: 0 4px;
+  border: 1px solid #2e2e2e;
+  border-radius: 4px;
+  background: #1c1c1c;
+  color: #8a8a8a;
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.topActions,
+.topAction {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.trial {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #28282a;
+  font-size: 12px;
+  line-height: normal;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 0.5px #000,
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+
+.trialText {
+  color: var(--fg-2);
+}
+
+.trialCta {
+  color: var(--accent);
+}
+
+.trial:hover .trialCta {
+  color: var(--accent-hover);
+}
+
+.vRule {
+  width: 2px;
+  height: 24px;
+  background: #202020;
+  box-shadow: inset -0.5px 0 0.5px #000;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: 8px;
+  background: #28282a;
+  box-shadow:
+    0 0 0 0.5px #000,
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 14px 8px 8px;
+  overflow: auto;
+  border: 0.8px solid #202020;
+  border-radius: 12px;
+  background: #161616;
+}
+
+.toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filters {
+  display: flex;
+  gap: 14px;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #232323;
+  color: var(--fg-button-secondary);
+  font-size: 12px;
+  line-height: normal;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 0.5px #000,
+    inset 0 0 1px 0.5px rgba(255, 255, 255, 0.12);
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.filter:hover {
+  background: #282828;
+}
+
+/* open (Figma "Overview · … · Open"): lifted fill + a 1px accent ring at 55%, drawn inset so nothing shifts */
+.filter[data-open] {
+  background: #2b2b2b;
+  box-shadow:
+    inset 0 0 0 1px rgba(89, 131, 246, 0.55),
+    inset 0 0 1px 1.5px rgba(255, 255, 255, 0.12);
+}
+
+.filter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.filterLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.primary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  line-height: normal;
+  box-shadow:
+    inset 0 -4px 4px rgba(255, 255, 255, 0.12),
+    inset 0 4px 4px rgba(255, 255, 255, 0.12);
+}
+
+/* KPI cards */
+.kpis {
+  display: flex;
+  flex: none;
+  gap: 12px;
+}
+
+.kpi {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  height: 124px;
+  padding: 12px 4px 4px;
+  border: 0.8px solid #202020;
+  border-radius: 12px;
+  background: #161616;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+
+.kpiTitle,
+.chartTitle {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: var(--fg);
+  font-weight: 500;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.kpiTitle {
+  gap: 4px;
+  font-size: 13px;
+}
+
+.chartTitle {
+  gap: 5px;
+  padding-left: 4px;
+  font-size: 14px;
+}
+
+.kpiBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.kpiValueRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kpiValue {
+  color: var(--fg-button-secondary);
+  font-size: 20px;
+  line-height: normal;
+}
+
+.kpiFoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  color: var(--fg-2);
+  font-size: 10px;
+  line-height: normal;
+}
+
+.kpiDash {
+  color: #5c5c5c;
+}
+
+/* charts row */
+.charts {
+  display: flex;
+  flex: none;
+  gap: 12px;
+}
+
+.chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  height: 400px;
+  padding: 12px 4px 4px;
+  border: 0.8px solid #202020;
+  border-radius: 12px;
+  background: #1e1e1e;
+}
+
+.chartNarrow {
+  flex: none;
+  width: 431px;
+}
+
+.chartBody {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 12px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.emptyText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.emptyTitle,
+.emptyCopy,
+.dealsEmptyTitle,
+.dealsEmptyCopy {
+  margin: 0;
+}
+
+.emptyTitle {
+  color: var(--fg);
+  font-size: 15px;
+  line-height: normal;
+}
+
+.emptyCopy {
+  width: 290px;
+  color: var(--fg-3);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 19px;
+}
+
+/* Recent deals */
+.deals {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 8px 8px;
+  border: 0.8px solid #202020;
+  border-radius: 16px;
+  background: #161616;
+}
+
+.dealsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.dealsTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dealsSearch {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 158px;
+  padding: 6px;
+  border: 0.8px solid #070707;
+  border-radius: 8px;
+  background: #232323;
+}
+
+.dealsBody {
+  border: 0.8px solid #202020;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.dealsEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 372px;
+  text-align: center;
+}
+
+.emptyTile {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  background: #1e1e1e;
+}
+
+.dealsEmpty .emptyText {
+  gap: 8px;
+}
+
+.dealsEmptyTitle {
+  color: var(--fg);
+  font-size: 17px;
+  line-height: normal;
+}
+
+.dealsEmptyCopy {
+  width: 192px;
+  color: var(--fg-3);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 21px;
+}
+
+.emptyActions {
+  display: flex;
+  gap: 8px;
+}
+
+.secondaryButton,
+.primaryButton {
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 13px;
+  line-height: normal;
+}
+
+.secondaryButton {
+  background: #28282a;
+}
+
+.primaryButton {
+  background: var(--accent);
+}
+
+/* below the Figma width the side card and the 431px chart give way */
+@media (max-width: 1200px) {
+  .chartNarrow {
+    width: 360px;
+  }
+}
+
+.navText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- tablet: the sidebar folds to an icon rail, cards stack so nothing squeezes */
+@media (max-width: 1100px) {
+  .sidebar {
+    width: 60px;
+  }
+
+  .brandRow {
+    justify-content: center;
+    padding: 0 0 8px;
+  }
+
+  /* keep the mark, drop the wordmark and the collapse button */
+  .brandRow > div > span:last-child,
+  .brandRow > .iconButtonSm {
+    display: none;
+  }
+
+  .navGroup {
+    padding: 0 10px;
+  }
+
+  .navLabel {
+    display: none;
+  }
+
+  .navItem {
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .navText {
+    display: none;
+  }
+
+  .navRow[data-active="true"] {
+    margin-left: -7px;
+  }
+
+  .promo,
+  .promo + .rule {
+    display: none;
+  }
+
+  .pillWrap,
+  .meWrap {
+    padding: 0 10px;
+  }
+
+  .me {
+    justify-content: center;
+  }
+
+  .meText,
+  .me > img {
+    display: none;
+  }
+
+  .topBar {
+    gap: 12px;
+  }
+
+  .search {
+    flex: 0 1 240px;
+    width: auto;
+    min-width: 120px;
+  }
+
+  .toolbar,
+  .dealsHead {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .filters {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .kpis {
+    flex-wrap: wrap;
+  }
+
+  .kpi {
+    flex: 1 1 calc(50% - 6px);
+  }
+
+  .charts {
+    flex-direction: column;
+  }
+
+  .charts > * {
+    flex: none;
+  }
+
+  .chartNarrow {
+    width: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .trialText {
+    display: none;
+  }
+}
+
+/* phones: the search box shrinks to its icon; the panel goes full screen */
+@media (max-width: 640px) {
+  .search {
+    flex: none;
+    width: auto;
+    min-width: 0;
+    padding: 7px;
+  }
+
+  .searchText,
+  .searchKbd {
+    display: none;
+  }
+}
