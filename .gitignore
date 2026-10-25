@@ -16,3 +16,7 @@ next-env.d.ts
 # OS / editor
 .DS_Store
 *.log
+
+# local test artifacts (headless browser profiles, screenshots)
+/prof*/
+/*.png
