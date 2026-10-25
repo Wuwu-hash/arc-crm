@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { RECORDS, type CrmRecord } from "./crmData";
+import type { CrmRecord } from "./crmData";
 import { STATUS_STYLE } from "./sampleData";
-import { matchFields } from "./search";
 import styles from "./SidePanel.module.css";
 
 /* eslint-disable @next/next/no-img-element */
@@ -145,113 +144,6 @@ export function RecordPeek({ record, onClose }: { record: CrmRecord | null; onCl
           </dl>
           <p className={styles.note}>The full {TYPE_LABEL[r.type].toLowerCase()} page is coming soon. This is a preview.</p>
         </>
-      )}
-    </SidePanel>
-  );
-}
-
-const STOP = new Set(["what", "which", "where", "when", "with", "this", "that", "from", "have", "show", "find", "about", "week", "month", "deal", "deals", "lead", "leads", "there", "their", "they", "does", "will", "should"]);
-
-/** A stand-in for Pip until it's wired to the model: the closest records to the question. */
-function answer(q: string): { intro: string; found: CrmRecord[] } {
-  const rank = (query: string) =>
-    RECORDS.flatMap((r) => {
-      const m = matchFields(query, [r.name, ...r.also]);
-      // a word that names the record ("Kitepay") says more than one that matches a note ("follow up")
-      return m ? [{ r, score: m.score + (m.field === 0 ? 30 : 0) }] : [];
-    }).sort((a, b) => b.score - a.score);
-  // the whole question first, then its meaningful words one by one
-  let hits = rank(q);
-  if (!hits.length) {
-    const seen = new Set<string>();
-    hits = q
-      .split(/\s+/)
-      .filter((w) => w.length >= 4 && !STOP.has(w.toLowerCase()))
-      .flatMap(rank)
-      .sort((a, b) => b.score - a.score)
-      .filter(({ r }) => !seen.has(r.type + r.id) && !!seen.add(r.type + r.id));
-  }
-  if (hits.length) return { intro: "Here’s what I found in your workspace:", found: hits.slice(0, 3).map((h) => h.r) };
-  if (/clos|negotiat|win|won/i.test(q)) {
-    const near = RECORDS.filter((r) => r.type === "deal" && r.stage === "Negotiation").slice(0, 3);
-    return { intro: "These deals are closest to closing (in Negotiation):", found: near };
-  }
-  return { intro: "", found: [] };
-}
-
-/** Pip, answering what was asked in search (canned for now: it points at matching records). */
-export function PipPanel({
-  question,
-  sample,
-  onClose,
-  onOpenRecord,
-}: {
-  question: string | null;
-  sample: boolean;
-  onClose: () => void;
-  onOpenRecord: (r: CrmRecord) => void;
-}) {
-  const [thinking, setThinking] = useState(true);
-  const [asked, setAsked] = useState(question);
-  useEffect(() => {
-    if (question === null) return;
-    setAsked(question);
-    setThinking(true);
-    const t = setTimeout(() => setThinking(false), 900);
-    return () => clearTimeout(t);
-  }, [question]);
-
-  const q = question ?? asked ?? "";
-  const { intro, found } = sample ? answer(q) : { intro: "", found: [] };
-  return (
-    <SidePanel
-      open={question !== null}
-      onClose={onClose}
-      label="Pip"
-      head={
-        <>
-          <img src={icon("pip-head-nav")} alt="" className={styles.pip} />
-          <span className={styles.titles}>
-            <span className={styles.title}>Pip</span>
-            <span className={styles.kicker}>Your sales assistant</span>
-          </span>
-        </>
-      }
-    >
-      {q ? (
-        <div className={styles.chat} aria-live="polite">
-          <p className={styles.you}>{q}</p>
-          {thinking ? (
-            <p className={styles.pipSays}>
-              <span className={styles.dots} aria-label="Pip is thinking">
-                <span />
-                <span />
-                <span />
-              </span>
-            </p>
-          ) : found.length ? (
-            <div className={styles.pipSays}>
-              <p>{intro}</p>
-              <ul className={styles.found}>
-                {found.map((r) => (
-                  <li key={`${r.type}-${r.id}`}>
-                    <button type="button" onClick={() => onOpenRecord(r)}>
-                      <img src={icon(TYPE_ICON[r.type])} alt="" width={13} height={13} />
-                      <span className={styles.foundName}>{r.name}</span>
-                      <span className={styles.foundType}>{TYPE_LABEL[r.type]}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p className={styles.pipSays}>
-              I couldn&apos;t find anything for that in your workspace yet. Once leads and deals are in, I can answer questions about them.
-            </p>
-          )}
-        </div>
-      ) : (
-        <p className={styles.note}>Ask about any lead, deal or email. Pip finds the answer and shows you where it came from.</p>
       )}
     </SidePanel>
   );

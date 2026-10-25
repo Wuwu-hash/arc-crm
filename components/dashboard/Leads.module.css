@@ -70,6 +70,64 @@
   line-height: normal;
 }
 
+.panelWrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* edge fades into the panel's #161616: right/left when it scrolls sideways (Pip open, narrow
+   windows), bottom while there are more rows below */
+.fadeRight,
+.fadeLeft,
+.fadeBottom {
+  position: absolute;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.fadeRight,
+.fadeLeft {
+  top: 1px;
+  bottom: 1px;
+  width: 56px;
+}
+
+.fadeRight {
+  right: 1px;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(to left, #161616, rgba(22, 22, 22, 0));
+}
+
+.fadeLeft {
+  left: 1px;
+  border-radius: 12px 0 0 12px;
+  background: linear-gradient(to right, #161616, rgba(22, 22, 22, 0));
+}
+
+.fadeBottom {
+  right: 1px;
+  bottom: 1px;
+  left: 1px;
+  height: 48px;
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(to top, #161616, rgba(22, 22, 22, 0));
+}
+
+.panelWrap[data-more-right] .fadeRight,
+.panelWrap[data-more-left] .fadeLeft,
+.panelWrap[data-more-bottom] .fadeBottom {
+  opacity: 1;
+}
+
+.panel[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
 .panel {
   flex: 1;
   min-height: 0;
@@ -102,15 +160,15 @@
 .panel [role="row"]:not(.empty) {
   grid-template-columns:
     40px
-    minmax(130px, 1.3fr)
-    minmax(130px, 1.3fr)
+    minmax(124px, 1.3fr)
+    minmax(124px, 1.3fr)
     minmax(116px, 1fr)
     minmax(122px, 1fr)
-    minmax(112px, 1fr)
-    minmax(94px, 0.8fr)
+    minmax(120px, 1fr)
+    minmax(104px, 0.8fr)
     minmax(130px, 1.4fr)
     40px;
-  min-width: 914px;
+  min-width: 920px;
 }
 
 @media (max-width: 1360px) {

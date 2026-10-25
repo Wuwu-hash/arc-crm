@@ -986,3 +986,24 @@
     display: none;
   }
 }
+
+/* the page and the Pip dock share the row under the top bar */
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* the Pip nav item reads as on while the dock is open */
+.navItem[data-pip-open] {
+  background: #1c1c1c;
+  color: var(--fg);
+}

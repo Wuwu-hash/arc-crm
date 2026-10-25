@@ -14,7 +14,8 @@ import { useDraft } from "@/components/onboarding/OnboardingDraft";
 import { Toast } from "@/components/ui/Toast";
 import { CreateLeadModal } from "./CreateLeadModal";
 import { GlobalSearch, rememberViewed } from "./GlobalSearch";
-import { PipPanel, RecordPeek } from "./SidePanel";
+import { RecordPeek } from "./SidePanel";
+import { PipDock } from "./pip/PipDock";
 import { findRecord, type CrmRecord } from "./crmData";
 import { LeadsContent } from "./LeadsContent";
 import { parseMoney, type Lead } from "./leadsData";
@@ -125,10 +126,20 @@ export function DashboardShell({
   const [search, setSearch] = useState<{ open: boolean; seed: string }>({ open: false, seed: "" });
   const openSearch = (seed = "") => setSearch({ open: true, seed });
   const [peek, setPeek] = useState<CrmRecord | null>(null);
-  const [pipQuestion, setPipQuestion] = useState<string | null>(null);
+  // Pip docks beside the page; `pipAsk` carries a question to send as it opens
+  const [pipOpen, setPipOpen] = useState(false);
+  const [pipAsk, setPipAsk] = useState<{ text: string; key: number } | null>(null);
+  const openPip = (question = "") => {
+    setPipOpen(true);
+    if (question.trim()) setPipAsk({ text: question, key: Date.now() });
+  };
+  // lets page-level bits (the corner Replay button) make room for the dock
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-pip-open", pipOpen);
+    return () => document.documentElement.removeAttribute("data-pip-open");
+  }, [pipOpen]);
   const openRecord = (r: CrmRecord) => {
     rememberViewed(r);
-    setPipQuestion(null);
     setPeek(r);
   };
 
@@ -217,6 +228,12 @@ export function DashboardShell({
                               className={styles.navItem}
                               aria-current={isActive ? "page" : undefined}
                               title={item.name}
+                              onClick={(e) => {
+                                if (!item.pip) return;
+                                e.preventDefault();
+                                setPipOpen((o) => !o);
+                              }}
+                              data-pip-open={(item.pip && pipOpen) || undefined}
                             >
                               {isActive && (
                                 <img
@@ -291,7 +308,7 @@ export function DashboardShell({
                     Get quick answers, spot opportunities, and take action.
                   </p>
                 </div>
-                <button type="button" className={styles.promoButton} onClick={() => setPipQuestion("")}>
+                <button type="button" className={styles.promoButton} onClick={() => openPip()}>
                   Chat with Pip
                 </button>
               </div>
@@ -366,22 +383,28 @@ export function DashboardShell({
             </div>
           </header>
 
-          {page === "leads" ? (
-            <LeadsContent
-              added={addedLeads}
-              onAddLead={() => createLead()}
-              onAskPip={() => setPipQuestion("")}
-              onToast={say}
-            />
-          ) : (
-            <OverviewContent
-              mode={mode}
-              onExplore={explore}
-              onClear={() => setMode("empty")}
-              onCreateLead={() => createLead()}
-              onSearchAll={(q) => openSearch(q)}
-            />
-          )}
+          {/* the page and Pip side by side: opening Pip squeezes the page rather than covering it */}
+          <div className={styles.body}>
+            <div className={styles.page}>
+            {page === "leads" ? (
+              <LeadsContent
+                added={addedLeads}
+                onAddLead={() => createLead()}
+                onAskPip={() => setPipOpen((o) => !o)}
+                onToast={say}
+              />
+            ) : (
+              <OverviewContent
+                mode={mode}
+                onExplore={explore}
+                onClear={() => setMode("empty")}
+                onCreateLead={() => createLead()}
+                onSearchAll={(q) => openSearch(q)}
+              />
+            )}
+            </div>
+            <PipDock open={pipOpen} ask={pipAsk} onClose={() => setPipOpen(false)} onToast={say} />
+          </div>
         </div>
 
         {interactive && mode !== "sample" && (
@@ -390,7 +413,7 @@ export function DashboardShell({
             onClose={() => setChecklistOpen(false)}
             steps={steps}
             anchor={pillRef}
-            onAction={(id) => (id === "lead" ? createLead() : id === "pip" ? setPipQuestion("") : undefined)}
+            onAction={(id) => (id === "lead" ? createLead() : id === "pip" ? openPip() : undefined)}
           />
         )}
       </div>
@@ -415,17 +438,11 @@ export function DashboardShell({
         onAction={runAction}
         onAskPip={(q) => {
           setPeek(null);
-          setPipQuestion(q);
+          openPip(q);
         }}
         onCreateLead={(q) => createLead(q)}
       />
       <RecordPeek record={peek} onClose={() => setPeek(null)} />
-      <PipPanel
-        question={pipQuestion}
-        sample={mode === "sample"}
-        onClose={() => setPipQuestion(null)}
-        onOpenRecord={openRecord}
-      />
       <Toast showKey={toast?.key ?? null}>{toast?.text}</Toast>
     </>
   );

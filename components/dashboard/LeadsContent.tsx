@@ -223,6 +223,9 @@ type Props = {
 
 export function LeadsContent({ added, onAddLead, onAskPip, onToast }: Props) {
   const id = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const hints = useScrollHints(panelRef);
+  const { dragging, dragProps } = useDragToScroll(panelRef);
   const all = useMemo(() => [...added, ...LEADS], [added]);
 
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
@@ -557,7 +560,9 @@ export function LeadsContent({ added, onAddLead, onAskPip, onToast }: Props) {
         </div>
       </div>
 
-      <div className={l.panel}>
+      {/* the table scrolls inside its panel; edge fades say there's more, and the mouse can drag it around */}
+      <div className={l.panelWrap} data-more-right={hints.right || undefined} data-more-bottom={hints.bottom || undefined} data-more-left={hints.left || undefined}>
+      <div ref={panelRef} className={l.panel} data-dragging={dragging || undefined} {...dragProps}>
         <div className={`${x.table} ${l.table}`} role="table" aria-label="Leads" aria-rowcount={rows.length + 1}>
           <div className={x.headRow} role="row">
             <span className={x.checkCell} role="columnheader">
@@ -641,6 +646,10 @@ export function LeadsContent({ added, onAddLead, onAskPip, onToast }: Props) {
           )}
         </div>
       </div>
+      <span className={l.fadeRight} aria-hidden />
+      <span className={l.fadeLeft} aria-hidden />
+      <span className={l.fadeBottom} aria-hidden />
+      </div>
     </div>
   );
 }
@@ -654,3 +663,71 @@ function Cell({ children, title, muted }: { children: ReactNode; title?: string;
 }
 
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** which edges of a scroller have more content past them (for the edge fades) */
+function useScrollHints(ref: React.RefObject<HTMLDivElement | null>) {
+  const [hints, setHints] = useState({ left: false, right: false, bottom: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const next = {
+        left: el.scrollLeft > 2,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
+        bottom: el.scrollTop + el.clientHeight < el.scrollHeight - 2,
+      };
+      setHints((h) => (h.left === next.left && h.right === next.right && h.bottom === next.bottom ? h : next));
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    // the panel changes size when Pip opens or the window resizes, and the rows change with filters
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro.disconnect();
+    };
+  }, [ref]);
+  return hints;
+}
+
+/** click-and-drag to pan a scroller with the mouse (touch and trackpads already scroll natively) */
+function useDragToScroll(ref: React.RefObject<HTMLDivElement | null>) {
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean; id: number } | null>(null);
+  const dragProps = {
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
+      const el = ref.current;
+      // only the mouse, only the main button, and never from a control
+      if (!el || e.pointerType !== "mouse" || e.button !== 0) return;
+      if ((e.target as HTMLElement).closest("button, a, input, textarea, [role=checkbox]")) return;
+      if (el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight) return;
+      drag.current = { x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop, moved: false, id: e.pointerId };
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
+      const d = drag.current;
+      const el = ref.current;
+      if (!d || !el) return;
+      const dx = e.clientX - d.x;
+      const dy = e.clientY - d.y;
+      if (!d.moved && Math.hypot(dx, dy) < 5) return;
+      if (!d.moved) {
+        d.moved = true;
+        setDragging(true);
+        el.setPointerCapture(d.id);
+      }
+      el.scrollLeft = d.left - dx;
+      el.scrollTop = d.top - dy;
+    },
+    onPointerUp: () => {
+      drag.current = null;
+      setDragging(false);
+    },
+    onPointerCancel: () => {
+      drag.current = null;
+      setDragging(false);
+    },
+  };
+  return { dragging, dragProps };
+}
