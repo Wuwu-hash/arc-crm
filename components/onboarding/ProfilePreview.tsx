@@ -1,6 +1,7 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, type CSSProperties } from "react";
+import { preloadTeamRoom } from "@/components/team-room/preload";
 import { useDraft } from "./OnboardingDraft";
 import { DOT_COLUMNS, DOT_ROWS, FUNNEL_TIERS } from "./PipelinePreview";
 import styles from "./ProfilePreview.module.css";
@@ -57,6 +58,8 @@ function Avatar({ photo, name, size, className }: { photo?: string | null; name:
 
 export function ProfilePreview() {
   const { draft } = useDraft();
+  // step 02's 3D room loads while they fill this in (a no-op if the splash already started it)
+  useEffect(() => preloadTeamRoom(), []);
   const name = draft.name?.trim() ?? "";
   const role = draft.role ?? "";
   const first = name.split(/\s+/)[0];

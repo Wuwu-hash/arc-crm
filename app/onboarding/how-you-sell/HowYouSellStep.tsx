@@ -14,14 +14,16 @@ export function HowYouSellStep() {
   const router = useRouter();
   const id = useId();
   const { draft, update } = useDraft();
-  // Figma opens on Agency & services
-  const [pipelineId, setPipelineId] = useState<Pipeline["id"]>(draft.pipeline ?? "agency");
-  useEffect(() => update({ pipeline: pipelineId }), [pipelineId, update]);
+  // nothing picked until they choose (a Back keeps their choice)
+  const [pipelineId, setPipelineId] = useState<Pipeline["id"] | null>(draft.pipeline ?? null);
+  useEffect(() => update({ pipeline: pipelineId ?? undefined }), [pipelineId, update]);
 
-  const pipeline = PIPELINES.find((p) => p.id === pipelineId) ?? PIPELINES[0];
+  // until then the preview shows the bare skeleton, the same as "Start from scratch"
+  const pipeline = PIPELINES.find((p) => p.id === (pipelineId ?? "scratch"))!;
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!pipelineId) return;
     // Answers already live in the onboarding draft, so move on straight away; the workspace
     // is created (and invites sent) once, at the end of step 04.
     router.push("/onboarding/invite-team");
@@ -67,7 +69,7 @@ export function HowYouSellStep() {
           <button type="button" className={f.back} onClick={() => router.push("/onboarding/your-firm")}>
             Back
           </button>
-          <button type="submit" className={f.primary}>
+          <button type="submit" className={f.primary} disabled={!pipelineId}>
             Continue
           </button>
         </div>

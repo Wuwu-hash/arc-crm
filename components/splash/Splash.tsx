@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { preloadTeamRoom } from "@/components/team-room/preload";
 import { useRouter } from "next/navigation";
 import { ArcLogo } from "@/components/onboarding/ArcLogo";
 import { GradientGlow } from "./GradientGlow";
@@ -16,6 +17,9 @@ export function Splash() {
   const router = useRouter();
   const [slow, setSlow] = useState(false);
   const [leaving, setLeaving] = useState(false);
+
+  // the 3D room on step 02 is the heaviest thing in onboarding: start fetching it now
+  useEffect(() => preloadTeamRoom(), []);
 
   useEffect(() => {
     router.prefetch(NEXT_ROUTE);

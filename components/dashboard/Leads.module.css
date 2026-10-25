@@ -96,6 +96,29 @@
   box-shadow: none;
 }
 
+/* columns share the width by weight but never drop below what their content needs, so nothing gets
+   crushed on smaller desktops ("Negotiation", "100% done", "Cold email" stay whole); under the minimum
+   the panel scrolls sideways instead */
+.panel [role="row"]:not(.empty) {
+  grid-template-columns:
+    40px
+    minmax(130px, 1.3fr)
+    minmax(130px, 1.3fr)
+    minmax(116px, 1fr)
+    minmax(122px, 1fr)
+    minmax(112px, 1fr)
+    minmax(94px, 0.8fr)
+    minmax(130px, 1.4fr)
+    40px;
+  min-width: 914px;
+}
+
+@media (max-width: 1360px) {
+  .panel [role="row"]:not(.empty) > :not(:first-child):not(:last-child) {
+    padding: 0 12px;
+  }
+}
+
 /* the column titles stay put while the rows scroll under them */
 .panel .table > :first-child {
   position: sticky;
