@@ -500,7 +500,14 @@ export function PipDock({ open, onClose, ask, onToast }: Props) {
   const placeholder = waiting ? "Or type your answer…" : busy ? "Pip is working. Type to queue a follow-up…" : "Ask Pip about your leads, deals, or pipeline…";
 
   return (
-    <aside className={styles.dock} data-open={open || undefined} aria-hidden={!open} inert={!open}>
+    <aside
+      className={styles.dock}
+      data-open={open || undefined}
+      aria-hidden={!open}
+      inert={!open}
+      // small windows show Pip as a pop-up over a dimmed page: tapping the dimmed part closes it
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div className={styles.panel} role="complementary" aria-labelledby={`${id}-title`}>
         <header className={styles.head}>
           <h2 id={`${id}-title`} className={styles.title}>

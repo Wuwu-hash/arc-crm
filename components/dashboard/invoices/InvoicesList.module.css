@@ -192,7 +192,7 @@
 /* ---------- table: Figma's column widths (Invoice 200, Client 179, Issued 156) */
 .panel.panel [role="row"]:not([class*="empty"]) {
   grid-template-columns:
-    40px minmax(118px, 200px) minmax(130px, 179px) minmax(132px, 1fr) minmax(118px, 1fr)
+    40px minmax(118px, 200px) minmax(130px, 179px) minmax(146px, 1fr) minmax(118px, 1fr)
     minmax(96px, 1fr) minmax(112px, 1fr) minmax(96px, 156px) 40px;
   min-width: 920px;
 }

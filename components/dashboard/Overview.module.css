@@ -246,6 +246,7 @@
 /* ---------- recent deals table */
 .table {
   overflow: auto hidden;
+  overscroll-behavior-x: none;
   scrollbar-width: thin;
   scrollbar-color: #333 transparent;
   border: 0.8px solid #202020;
@@ -264,9 +265,9 @@
   /* Figma widths when there's room (Lead 200, Company 179, Next steps 156); squeezed (Pip open, small
      screens) every column keeps what it needs and the table scrolls sideways instead of overlapping */
   grid-template-columns:
-    40px minmax(124px, 200px) minmax(124px, 179px) minmax(116px, 1fr) minmax(122px, 1fr)
+    40px minmax(124px, 200px) minmax(124px, 179px) minmax(136px, 1fr) minmax(142px, 1fr)
     minmax(120px, 1fr) minmax(104px, 1fr) minmax(130px, 156px) 40px;
-  min-width: 920px;
+  min-width: 960px;
   height: 54px;
 }
 
@@ -371,6 +372,7 @@
 }
 
 .status {
+  flex: none;
   padding: 4px 6px;
   border: 1px solid;
   border-radius: 4px;
@@ -378,6 +380,7 @@
 
 .progress {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 4px;
   padding: 4px 6px 4px 4px;
