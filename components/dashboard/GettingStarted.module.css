@@ -656,3 +656,65 @@
     left: 428px;
   }
 }
+
+/* ---------- phones: a centred modal over a dimmed page; a step's preview rises as a card below it */
+.backdrop {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .backdrop {
+    position: fixed;
+    z-index: 48;
+    inset: 0;
+    display: block;
+    background: rgba(0, 0, 0, 0.6);
+    animation: backdrop-in 0.25s ease both;
+  }
+
+  .backdrop[data-closing] {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .card {
+    top: 0 !important;
+    right: 16px;
+    bottom: 0;
+    left: 16px;
+    width: auto;
+    max-width: 380px;
+    height: fit-content;
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    transform-origin: center;
+  }
+
+  .preview {
+    z-index: 51;
+    top: auto !important;
+    right: 16px;
+    bottom: 24px;
+    left: 16px;
+    width: auto;
+    max-width: 380px;
+    margin: 0 auto;
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.4),
+      0 -12px 48px rgba(0, 0, 0, 0.7);
+    animation-name: preview-up;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes preview-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

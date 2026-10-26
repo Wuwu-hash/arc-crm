@@ -335,7 +335,10 @@ export function DashboardShell({
                     done={doneCount}
                     total={steps.length}
                     open={checklistOpen}
-                    onClick={() => setChecklistOpen((o) => !o)}
+                    onClick={() => {
+                      setChecklistOpen((o) => !o);
+                      setNavOpen(false);
+                    }}
                   />
                 </div>
                 <hr className={styles.rule} />

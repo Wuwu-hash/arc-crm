@@ -71,6 +71,8 @@ type Props = {
 };
 
 /** The checklist pop-out (Figma "Getting started · pop-out") plus the preview card for the picked step. */
+const phone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches;
+
 export function GettingStartedPopout({ open, onClose, steps, anchor, onAction }: Props) {
   const [rendered, setRendered] = useState(open);
   const [closing, setClosing] = useState(false);
@@ -102,7 +104,8 @@ export function GettingStartedPopout({ open, onClose, steps, anchor, onAction }:
   const toPill = useCallback(() => {
     const card = cardRef.current?.getBoundingClientRect();
     const pill = anchor.current?.getBoundingClientRect();
-    if (!card || !pill) return "scale(0.9)";
+    // phones: the pill is tucked away in the drawer, so the card just pops in place like a modal
+    if (!card || !pill || phone()) return "scale(0.96)";
     const dx = pill.left - card.left;
     const dy = pill.top - card.top;
     return `translate(${dx}px, ${dy}px) scale(${pill.width / card.width}, ${pill.height / card.height})`;
@@ -210,6 +213,8 @@ export function GettingStartedPopout({ open, onClose, steps, anchor, onAction }:
 
   return (
     <>
+      {/* phones only: the dimmed page behind the centred card; tapping it closes the checklist */}
+      <div className={styles.backdrop} data-closing={closing || undefined} onClick={onClose} aria-hidden />
       <div ref={cardRef} id="getting-started" className={styles.card} role="dialog" aria-labelledby="gs-title">
         <div ref={bodyRef} className={styles.body}>
           <div className={styles.head}>
