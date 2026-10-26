@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0e0e0e",
+  // the nav bar's colour, so the browser's own bars blend into it on phones
+  themeColor: "#161616",
+  viewportFit: "cover",
   colorScheme: "dark",
 };
 

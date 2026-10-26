@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Highlight } from "@/components/ui/Highlight";
+import { useScrollLock } from "@/components/ui/useScrollLock";
 import { ACTIONS, RECORDS, type Action, type CrmRecord, type RecordType } from "./crmData";
 import { STATUS_STYLE } from "./sampleData";
 import { MAX_QUERY, cleanQuery, matchFields, type Match } from "./search";
@@ -98,6 +99,7 @@ export function GlobalSearch(props: Props) {
 }
 
 function Panel({ initialQuery = "", sample, loading, onClose, onOpenRecord, onAction, onAskPip, onCreateLead }: Props) {
+  useScrollLock(true);
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -123,10 +125,7 @@ function Panel({ initialQuery = "", sample, loading, onClose, onOpenRecord, onAc
     inputRef.current?.focus();
     inputRef.current?.select();
     const back = document.activeElement as HTMLElement | null;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = prev;
       back?.focus?.();
     };
   }, []);

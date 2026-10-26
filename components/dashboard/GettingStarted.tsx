@@ -2,6 +2,7 @@
 
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { ProgressRing } from "./ProgressRing";
+import { useScrollLock } from "@/components/ui/useScrollLock";
 import styles from "./GettingStarted.module.css";
 
 /* eslint-disable @next/next/no-img-element */
@@ -75,6 +76,8 @@ const phone = () => typeof window !== "undefined" && window.matchMedia("(max-wid
 
 export function GettingStartedPopout({ open, onClose, steps, anchor, onAction }: Props) {
   const [rendered, setRendered] = useState(open);
+  // phones show it as a modal, so the page holds still behind it
+  useScrollLock(open, "(max-width: 760px)");
   const [closing, setClosing] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);

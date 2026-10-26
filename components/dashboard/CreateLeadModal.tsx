@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { useScrollLock } from "@/components/ui/useScrollLock";
 import { useDraft } from "@/components/onboarding/OnboardingDraft";
 import { STATUS_STYLE, type DealStatus } from "./sampleData";
 import styles from "./CreateLeadModal.module.css";
@@ -106,6 +107,7 @@ function Modal({
   onClose: () => void;
   onCreate: (lead: NewLead) => void;
 }) {
+  useScrollLock(true);
   const id = useId();
   const { draft } = useDraft();
   const me = draft.name?.trim() || "You";
@@ -197,13 +199,10 @@ function Modal({
     overlay.addEventListener("wheel", onWheel, { passive: false });
     overlay.addEventListener("touchstart", onTouchStart, { passive: true });
     overlay.addEventListener("touchmove", onTouchMove, { passive: false });
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     return () => {
       overlay.removeEventListener("wheel", onWheel);
       overlay.removeEventListener("touchstart", onTouchStart);
       overlay.removeEventListener("touchmove", onTouchMove);
-      document.body.style.overflow = prev;
     };
   }, []);
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { choiceFromText, planRun, streamLength, type Act, type Para, type Run, type Step, type Turn } from "./scenarios";
+import { useScrollLock } from "@/components/ui/useScrollLock";
 import styles from "./PipDock.module.css";
 
 /* eslint-disable @next/next/no-img-element */
@@ -25,6 +26,8 @@ type Props = {
 };
 
 export function PipDock({ open, onClose, ask, onToast }: Props) {
+  // on small screens Pip is a pop-up over the page, so the page holds still behind it
+  useScrollLock(open, "(max-width: 760px)");
   const id = useId();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [elapsed, setElapsed] = useState<Record<number, number>>({});
