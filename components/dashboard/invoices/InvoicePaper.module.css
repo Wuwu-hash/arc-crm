@@ -405,3 +405,15 @@
     animation: none;
   }
 }
+
+@media (max-width: 760px) {
+  .paper[data-size="lg"] .row {
+    grid-template-columns: minmax(0, 1fr) 28px auto auto;
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  .paper[data-size="lg"] .row[data-head] {
+    font-size: 12px;
+  }
+}

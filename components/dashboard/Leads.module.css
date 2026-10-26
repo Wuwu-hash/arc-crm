@@ -117,6 +117,11 @@
   background: linear-gradient(to top, #161616, rgba(22, 22, 22, 0));
 }
 
+/* the pinned columns' shadow does the left edge's job */
+.fadeLeft {
+  display: none;
+}
+
 .panelWrap[data-more-right] .fadeRight,
 .panelWrap[data-more-left] .fadeLeft,
 .panelWrap[data-more-bottom] .fadeBottom {
@@ -175,6 +180,15 @@
   .panel [role="row"]:not(.empty) > :not(:first-child):not(:last-child) {
     padding: 0 12px;
   }
+}
+
+/* the pinned columns sit flush with the panel's edge, over its 8px side padding */
+.panel [role="row"] > :first-child {
+  left: -8px;
+}
+
+.panel [role="row"] > :nth-child(2) {
+  left: 32px;
 }
 
 /* the column titles stay put while the rows scroll under them */
@@ -496,6 +510,10 @@
 }
 
 @media (max-width: 760px) {
+  .right[data-dup-export] > :last-child {
+    display: none;
+  }
+
   .submenu {
     left: 0;
     top: calc(100% + 6px) !important;

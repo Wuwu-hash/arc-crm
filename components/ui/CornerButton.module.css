@@ -46,3 +46,16 @@
     display: none;
   }
 }
+
+/* phones: the replay shortcut shrinks to its icon so it doesn't cover the page */
+@media (max-width: 760px) {
+  .corner:has(.label) {
+    right: 12px;
+    bottom: 12px;
+    padding: 10px;
+  }
+
+  .label {
+    display: none;
+  }
+}

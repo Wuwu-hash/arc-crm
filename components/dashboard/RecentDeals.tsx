@@ -5,6 +5,7 @@ import { Highlight } from "@/components/ui/Highlight";
 import { DEALS, type Deal } from "./crmData";
 import { CustomRange } from "./RangePicker";
 import { TODAY } from "./revenueData";
+import { useScrollHints } from "./LeadsContent";
 import { STATUS_STYLE } from "./sampleData";
 import { MAX_QUERY, cleanQuery, match, type Range } from "./search";
 import { Divider, Item, Section, ToolbarMenu, rangeLabel, spanOf, spanText, type DateRange, type Span } from "./ToolbarMenus";
@@ -153,6 +154,9 @@ type Props = {
 export function RecentDeals({ mode, dashboardRange, onCreateLead, onSearchAll }: Props) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  // the pinned columns get their edge shadow once rows have scrolled under them
+  const tableRef = useRef<HTMLDivElement>(null);
+  const hints = useScrollHints(tableRef, mode !== "empty");
   const [raw, setRaw] = useState("");
   const [query, setQuery] = useState("");
   const [range, setRange] = useState<TableRange>({ id: "dashboard" });
@@ -487,7 +491,7 @@ export function RecentDeals({ mode, dashboardRange, onCreateLead, onSearchAll }:
           </div>
         </div>
       ) : (
-        <div className={x.table} role="table" aria-labelledby={`${id}-title`} aria-busy={busy} aria-rowcount={busy ? -1 : rows.length + 1}>
+        <div ref={tableRef} data-more-left={hints.left || undefined} className={x.table} role="table" aria-labelledby={`${id}-title`} aria-busy={busy} aria-rowcount={busy ? -1 : rows.length + 1}>
           <div className={x.headRow} role="row">
             <span className={x.checkCell} role="columnheader" aria-label="Select">
               <span className={x.checkbox} />

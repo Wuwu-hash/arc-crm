@@ -147,6 +147,19 @@ export function DashboardShell({
     saveSample(false);
   }
 
+  // phones: the sidebar is a drawer (Figma "Mobile web 3"); it closes on Escape and when a link is followed
+  const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setNavOpen(false);
+    window.addEventListener("keydown", onKey);
+    document.documentElement.toggleAttribute("data-nav-open", true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.removeAttribute("data-nav-open");
+    };
+  }, [navOpen]);
+
   const [leadOpen, setLeadOpen] = useState(false);
   // leads added on the Leads page this visit (no backend yet)
   const [addedLeads, setAddedLeads] = useState<Lead[]>([]);
@@ -221,7 +234,15 @@ export function DashboardShell({
   return (
     <>
       <div className={styles.shell}>
-        <aside className={styles.sidebar}>
+        <button
+          type="button"
+          className={styles.scrim}
+          data-open={navOpen || undefined}
+          aria-label="Close menu"
+          tabIndex={-1}
+          onClick={() => setNavOpen(false)}
+        />
+        <aside className={styles.sidebar} data-open={navOpen || undefined}>
           <div className={styles.sideTop}>
             <div className={styles.brand}>
               <div className={styles.brandRow}>
@@ -230,6 +251,7 @@ export function DashboardShell({
                   type="button"
                   className={styles.iconButtonSm}
                   aria-label="Collapse sidebar"
+                  onClick={() => setNavOpen(false)}
                 >
                   <img
                     src={icon("layout-leftbar-close")}
@@ -267,6 +289,7 @@ export function DashboardShell({
                               aria-current={isActive ? "page" : undefined}
                               title={label}
                               onClick={(e) => {
+                                setNavOpen(false);
                                 if (!item.pip) return;
                                 e.preventDefault();
                                 setPipOpen((o) => !o);
@@ -382,6 +405,19 @@ export function DashboardShell({
 
         <div className={styles.main}>
           <header className={styles.topBar}>
+            {/* phones only: the menu opens the drawer, and the page's name stands in for the sidebar */}
+            <div className={styles.mobileLead}>
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label="Open menu"
+                aria-expanded={navOpen}
+                onClick={() => setNavOpen(true)}
+              >
+                <img src={icon("menu-line")} alt="" width={14} height={14} />
+              </button>
+              <span className={styles.mobileTitle}>{active}</span>
+            </div>
             <button
               type="button"
               className={styles.search}
@@ -419,7 +455,7 @@ export function DashboardShell({
                     ["sun", "Theme"],
                   ]
               ).map(([name, label], i) => (
-                <div key={name} className={styles.topAction}>
+                <div key={name} className={styles.topAction} data-keep={name === "settings-5" || undefined}>
                   {(i > 0 || (isDashboard && mode !== "sample")) && <span className={styles.vRule} aria-hidden />}
                   <button
                     type="button"

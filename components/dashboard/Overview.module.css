@@ -324,6 +324,35 @@
   padding: 0 !important;
 }
 
+/* the checkbox and the first column stay pinned while the rest of the row scrolls under them,
+   so a squeezed table still says whose row it is; a shadow marks the edge once something is behind it */
+.headRow > :nth-child(-n + 2),
+.row > :nth-child(-n + 2) {
+  position: sticky;
+  z-index: 1;
+  background: inherit;
+}
+
+.headRow > :first-child,
+.row > :first-child {
+  left: 0;
+}
+
+.headRow > :nth-child(2),
+.row > :nth-child(2) {
+  left: 40px;
+  transition: box-shadow 0.2s ease;
+}
+
+.headRow {
+  background: #161616;
+}
+
+[data-more-left] .headRow > :nth-child(2),
+[data-more-left] .row > :nth-child(2) {
+  box-shadow: 8px 0 12px -6px rgba(0, 0, 0, 0.7);
+}
+
 .checkbox {
   width: 16px;
   height: 16px;

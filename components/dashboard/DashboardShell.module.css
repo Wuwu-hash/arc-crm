@@ -1003,3 +1003,190 @@
 }
 
 /* the Pip nav item reads as on while the dock is open */
+
+/* ---------- phones (Figma "Mobile web"): the page scrolls as one, the sidebar becomes a drawer
+   over a dimmed page, and the top bar carries the menu button and the page's name */
+.scrim,
+.mobileLead {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .shell {
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .main {
+    flex: none;
+  }
+
+  .topBar {
+    position: sticky;
+    z-index: 30;
+    top: 8px;
+    gap: 8px;
+    padding: 10px;
+    box-shadow: 0 -8px 0 var(--bg);
+  }
+
+  .mobileLead {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .mobileTitle {
+    overflow: hidden;
+    color: var(--fg);
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .search {
+    order: 1;
+  }
+
+  .topActions {
+    order: 2;
+  }
+
+  .trial,
+  .topAction:not([data-keep]),
+  .topAction .vRule {
+    display: none;
+  }
+
+  .body,
+  .content {
+    flex: none;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .page {
+    min-height: 0;
+  }
+
+  .content {
+    padding: 12px 8px 8px;
+  }
+
+  /* the drawer: the full sidebar again, not the tablet's icon rail */
+  .sidebar {
+    position: fixed;
+    z-index: 90;
+    top: 8px;
+    bottom: 8px;
+    left: 0;
+    width: min(300px, 82vw);
+    border-left: 0;
+    border-radius: 0 12px 12px 0;
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.5);
+    transform: translateX(-104%);
+    visibility: hidden;
+    transition:
+      transform 0.32s cubic-bezier(0.32, 0.72, 0, 1),
+      visibility 0s linear 0.32s;
+  }
+
+  .sidebar[data-open] {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .scrim {
+    position: fixed;
+    z-index: 89;
+    inset: 0;
+    display: block;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .scrim[data-open] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .brandRow {
+    justify-content: space-between;
+    padding: 0 12px 8px;
+  }
+
+  .brandRow > div > span:last-child {
+    display: revert;
+  }
+
+  .brandRow > .iconButtonSm {
+    display: grid;
+  }
+
+  .navGroup {
+    padding: 0 12px;
+  }
+
+  .navLabel,
+  .navText {
+    display: block;
+  }
+
+  .navItem {
+    justify-content: flex-start;
+    padding: 8px 6px;
+  }
+
+  .navRow[data-active="true"] {
+    margin-left: -7px;
+  }
+
+  .promo,
+  .promo + .rule {
+    display: block;
+  }
+
+  .pillWrap,
+  .meWrap {
+    padding: 0 12px;
+  }
+
+  .me {
+    justify-content: space-between;
+  }
+
+  .meText {
+    display: flex;
+  }
+
+  .me > img {
+    display: block;
+  }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+}
+
+:global(html[data-nav-open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .scrim {
+    transition: none !important;
+  }
+}

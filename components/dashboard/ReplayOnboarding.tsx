@@ -12,6 +12,7 @@ export function ReplayOnboarding() {
     <button
       type="button"
       className={styles.corner}
+      aria-label="Replay onboarding"
       onClick={() => {
         reset();
         router.push("/");
@@ -26,7 +27,7 @@ export function ReplayOnboarding() {
           strokeLinejoin="round"
         />
       </svg>
-      Replay onboarding
+      <span className={styles.label}>Replay onboarding</span>
     </button>
   );
 }

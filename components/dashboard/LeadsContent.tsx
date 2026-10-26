@@ -551,7 +551,7 @@ export function LeadsContent({ added, onAddLead, onAskPip, onToast }: Props) {
           </button>
         </div>
 
-        <div className={l.right}>
+        <div className={l.right} data-dup-export>
           <button type="button" className={s.primary} onClick={onAddLead}>
             <img src={icon("add")} alt="" width={12} height={12} />
             Add Leads
@@ -665,7 +665,7 @@ function Cell({ children, title, muted }: { children: ReactNode; title?: string;
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** which edges of a scroller have more content past them (for the edge fades) */
-export function useScrollHints(ref: React.RefObject<HTMLDivElement | null>) {
+export function useScrollHints(ref: React.RefObject<HTMLDivElement | null>, mounted = true) {
   const [hints, setHints] = useState({ left: false, right: false, bottom: false });
   useEffect(() => {
     const el = ref.current;
@@ -688,7 +688,7 @@ export function useScrollHints(ref: React.RefObject<HTMLDivElement | null>) {
       el.removeEventListener("scroll", update);
       ro.disconnect();
     };
-  }, [ref]);
+  }, [ref, mounted]);
   return hints;
 }
 

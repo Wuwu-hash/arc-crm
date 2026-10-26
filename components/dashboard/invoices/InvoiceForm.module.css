@@ -569,13 +569,76 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .itemsHead,
+  /* each line item stacks: title and description across, then quantity, rate and amount side by side */
+  .itemsHead {
+    display: none;
+  }
+
   .item {
-    grid-template-columns: 24px minmax(0, 1fr) 48px 104px 104px 29px;
+    grid-template-columns: 24px 56px minmax(0, 1fr) minmax(0, 1fr) 29px;
+    grid-template-areas:
+      "handle details details details trash"
+      ". qty rate amount .";
+    padding-bottom: 14px;
+  }
+
+  .item > :nth-child(1) {
+    grid-area: handle;
+    height: 60px;
+  }
+
+  .item > :nth-child(2) {
+    grid-area: details;
+    padding-bottom: 10px;
+  }
+
+  .item > :nth-child(3) {
+    grid-area: qty;
+  }
+
+  .item > :nth-child(4) {
+    grid-area: rate;
+  }
+
+  .item > :nth-child(5) {
+    grid-area: amount;
+  }
+
+  .item > :nth-child(6) {
+    grid-area: trash;
+    height: 60px;
+  }
+
+  .numCell {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    height: auto;
+    padding: 0 4px;
+  }
+
+  .numCell::before {
+    content: attr(data-label);
+    color: #7f7f7f;
+    font-size: 12px;
+    font-weight: 500;
   }
 
   .header {
     flex-wrap: wrap;
+  }
+
+  /* the preview opens as a sheet across the screen */
+  .preview[data-open] {
+    top: 72px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+    max-height: calc(100dvh - 84px);
+  }
+
+  .preview[data-open] > * {
+    width: auto;
   }
 }
 

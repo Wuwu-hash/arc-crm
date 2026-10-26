@@ -441,7 +441,7 @@ export function InvoiceForm() {
                         onChange={(e) => setItem(it.id, { description: e.target.value })}
                       />
                     </div>
-                    <div className={f.numCell}>
+                    <div className={f.numCell} data-label="QTY">
                       <input
                         className={`${f.input} ${f.qty}`}
                         inputMode="numeric"
@@ -451,10 +451,10 @@ export function InvoiceForm() {
                         onChange={(e) => setItem(it.id, { qty: Math.min(9999, Number(e.target.value.replace(/\D/g, "")) || 0) })}
                       />
                     </div>
-                    <div className={f.numCell}>
+                    <div className={f.numCell} data-label="Rate">
                       <MoneyInput value={it.rate} onChange={(rate) => setItem(it.id, { rate })} label="Rate" />
                     </div>
-                    <div className={f.numCell}>
+                    <div className={f.numCell} data-label="Amount">
                       <span className={`${f.input} ${f.amount}`} data-empty={!it.qty || !it.rate || undefined} aria-label="Amount">
                         {usdShort(it.qty * it.rate)}
                       </span>
