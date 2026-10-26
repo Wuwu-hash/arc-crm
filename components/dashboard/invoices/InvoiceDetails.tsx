@@ -96,7 +96,10 @@ export function InvoiceDetails({ id }: { id: string }) {
     say(amount >= t.balance ? `${inv!.number} is paid in full` : `${usd(amount)} recorded on ${inv!.number}`);
   }
 
-  const countdown = settled
+  // a draft has no dates yet, so nothing counts down
+  const countdown = inv.draft
+    ? { n: "", text: "Not sent yet", tone: "" }
+    : settled
     ? { n: "", text: "Paid in full", tone: "paid" }
     : days > 0
       ? { n: String(days), text: `day${days === 1 ? "" : "s"} until due`, tone: "" }
@@ -113,7 +116,7 @@ export function InvoiceDetails({ id }: { id: string }) {
           <span className={d.here}>{inv.number}</span>
         </p>
         <div className={d.actions}>
-          <button type="button" className={d.secondary} onClick={remind}>
+          <button type="button" className={d.secondary} onClick={remind} disabled={!!inv.draft}>
             <img src={icon("bell.svg")} alt="" width={14} height={14} />
             Remind
           </button>
@@ -121,7 +124,7 @@ export function InvoiceDetails({ id }: { id: string }) {
             <img src={icon("download.svg")} alt="" width={14} height={14} />
             Download PDF
           </button>
-          <button type="button" className={d.primary} onClick={() => setPaying(true)} disabled={settled}>
+          <button type="button" className={d.primary} onClick={() => setPaying(true)} disabled={settled || !!inv.draft}>
             <img src={icon("file-check.svg")} alt="" width={12} height={12} />
             Record payment
           </button>
@@ -145,7 +148,7 @@ export function InvoiceDetails({ id }: { id: string }) {
                   <span>{usd(t.balance)}</span>
                   <span className={d.of}>of {usd(t.total)}</span>
                 </p>
-                <span className={d.dueDate}>{longDate(inv.due)}</span>
+                <span className={d.dueDate}>{inv.draft ? "Draft" : longDate(inv.due)}</span>
               </div>
               <div className={d.progress}>
                 <div className={d.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`${pct}% collected`}>
@@ -173,7 +176,7 @@ export function InvoiceDetails({ id }: { id: string }) {
           {/* ---------- the invoice as sent */}
           <section className={d.card} data-paper data-print-area>
             <div className={d.cardHead}>
-              <h2>Invoice sent</h2>
+              <h2>{inv.draft ? "Invoice draft" : "Invoice sent"}</h2>
             </div>
             <InvoicePaper inv={inv} size="lg" />
           </section>

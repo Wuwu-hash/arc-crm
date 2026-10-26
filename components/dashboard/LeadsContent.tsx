@@ -665,7 +665,7 @@ function Cell({ children, title, muted }: { children: ReactNode; title?: string;
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** which edges of a scroller have more content past them (for the edge fades) */
-function useScrollHints(ref: React.RefObject<HTMLDivElement | null>) {
+export function useScrollHints(ref: React.RefObject<HTMLDivElement | null>) {
   const [hints, setHints] = useState({ left: false, right: false, bottom: false });
   useEffect(() => {
     const el = ref.current;
@@ -693,7 +693,7 @@ function useScrollHints(ref: React.RefObject<HTMLDivElement | null>) {
 }
 
 /** click-and-drag to pan a scroller with the mouse (touch and trackpads already scroll natively) */
-function useDragToScroll(ref: React.RefObject<HTMLDivElement | null>) {
+export function useDragToScroll(ref: React.RefObject<HTMLDivElement | null>) {
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean; id: number } | null>(null);
   const dragProps = {

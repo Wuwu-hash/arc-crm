@@ -2,7 +2,7 @@
    and any created this session. Kept in sessionStorage until there's a backend. */
 
 import { useCallback, useEffect, useState } from "react";
-import { RECORDS } from "../crmData";
+import { INVOICE_SEEDS, RECORDS } from "../crmData";
 import { TODAY } from "../revenueData";
 
 export type LineItem = { id: string; title: string; description: string; qty: number; rate: number };
@@ -28,6 +28,8 @@ export type Invoice = {
   events: JourneyEvent[];
   /** "Pip noticed" card was acted on or dismissed */
   insightDone?: boolean;
+  /** saved but not sent yet: no dates, not counted as billed */
+  draft?: boolean;
 };
 
 export const SENDER = { name: "Lattice Works", email: "lattice@works.co", address: "220 King St W, Toronto" };
@@ -78,6 +80,22 @@ export function stateOf(inv: Invoice): InvoiceState {
   return daysFromToday(inv.due) < 0 ? "Overdue" : "Due";
 }
 
+/** the list's finer status (Figma "Invoices · List"): where the invoice is on its way to being paid */
+export type ListStatus = "Draft" | "Sent" | "Viewed" | "Partially paid" | "Paid" | "Overdue";
+export const LIST_STATUSES: ListStatus[] = ["Draft", "Sent", "Viewed", "Partially paid", "Overdue", "Paid"];
+export function listStatus(inv: Invoice): ListStatus {
+  if (inv.draft) return "Draft";
+  const state = stateOf(inv);
+  if (state !== "Due") return state;
+  if (totals(inv).paid > 0) return "Partially paid";
+  return inv.events.some((e) => e.kind === "opened") ? "Viewed" : "Sent";
+}
+/** share of the total paid, 0–100 */
+export function paidPct(inv: Invoice) {
+  const t = totals(inv);
+  return t.total > 0 ? Math.min(100, Math.round((t.paid / t.total) * 100)) : 0;
+}
+
 // ---------- seed
 
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -117,41 +135,50 @@ function seedFeatured(): Invoice {
   };
 }
 
-// the CRM's invoices (search and the record peek know these), as simple one-line invoices
-function seedFromCrm(): Invoice[] {
-  return RECORDS.filter((r) => r.type === "invoice").map((r, i) => {
-    const amount = Number((r.amount ?? "0").replace(/[^\d.]/g, ""));
-    const dueOffset = r.invoiceState === "Overdue" ? -3 - i : r.invoiceState === "Paid" ? -12 - i * 3 : 9 + i * 4;
-    const due = rel(dueOffset);
-    const issued = addDays(due, -30);
+// the rest of the list (search and the record peek know these too), as one-line invoices
+function seedList(): Invoice[] {
+  return INVOICE_SEEDS.map((r, i) => {
     const contact = RECORDS.find((c) => c.type === "contact" && c.company === r.company);
+    const name = contact?.name ?? "Accounts";
+    const email = contact?.email ?? `accounts@${r.company.toLowerCase().replace(/[^a-z]/g, "")}.com`;
+    const draft = r.status === "Draft";
+    const issued = draft ? "" : rel(-(r.issuedAgo ?? 0));
+    const due = draft ? "" : rel(r.dueIn ?? 0);
+    // paid ones settle a couple of days either side of the due date, so "paid on time" isn't 100%
+    const paidOn = r.paidPct === 100 ? addDays(due, [-2, -4, 1, -1][i % 4]) : r.paidPct ? addDays(issued, 5) : "";
+    const events: JourneyEvent[] = draft
+      ? [{ kind: "created", title: "Created", detail: "by you", at: `${rel(-1)} 16:20` }]
+      : [
+          { kind: "created", title: "Created", detail: "by you", at: `${issued} 09:00` },
+          { kind: "sent", title: `Sent to ${name}`, detail: email, at: `${issued} 09:02` },
+          ...(r.status === "Sent" ? [] : [{ kind: "opened" as const, title: "Opened", detail: "", at: `${addDays(issued, 1)} 11:40` }]),
+          ...(paidOn ? [{ kind: "paid" as const, title: `Payment received  +${usd((r.amount * r.paidPct) / 100)}`, detail: "Bank transfer", at: `${paidOn} 10:15` }] : []),
+        ];
     return {
-      id: r.id,
-      number: r.name.split(" · ")[0],
-      company: r.company ?? "",
+      id: r.number.toLowerCase(),
+      number: r.number,
+      company: r.company,
       deal: `${r.company} • Services`,
-      contact: contact?.name ?? "Accounts",
-      email: contact?.email ?? "accounts@example.com",
+      contact: name,
+      email,
       address: "",
       issued,
       due,
-      terms: "Net 30",
+      terms: "Net 14",
       taxRate: 0,
-      items: [{ id: uid(), title: "Services", description: "Monthly retainer", qty: 1, rate: amount }],
+      items: [{ id: uid(), title: "Services", description: "Monthly retainer", qty: 1, rate: r.amount }],
       notes: "",
-      payments: r.invoiceState === "Paid" ? [{ amount, date: addDays(due, -2), method: "Bank transfer" }] : [],
-      events: [
-        { kind: "created", title: "Created", detail: "by you", at: `${issued} 09:00` },
-        { kind: "sent", title: `Sent to ${contact?.name ?? "the customer"}`, detail: contact?.email ?? "", at: `${issued} 09:02` },
-      ],
+      payments: paidOn ? [{ amount: (r.amount * r.paidPct) / 100, date: paidOn, method: "Bank transfer" }] : [],
+      events,
       insightDone: true,
+      draft: draft || undefined,
     };
   });
 }
 
 // ---------- store
 
-const KEY = "arc.invoices";
+const KEY = "arc.invoices.v2";
 let cache: Invoice[] | null = null;
 const listeners = new Set<() => void>();
 
@@ -163,7 +190,7 @@ function read(): Invoice[] {
   } catch {
     /* nothing saved */
   }
-  cache = saved ?? [seedFeatured(), ...seedFromCrm()];
+  cache = saved ?? [...seedList(), seedFeatured()];
   return cache;
 }
 

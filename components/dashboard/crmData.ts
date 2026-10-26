@@ -199,28 +199,45 @@ const CONTACTS: CrmRecord[] = (
   also: [company, role, emailFor(name, company), phone],
 }));
 
-const INVOICES: CrmRecord[] = (
+/* Figma "Invoices · List": the invoices besides the featured INV-0231 (which lives in invoices/invoiceData).
+   Days are relative to today: due in `dueIn` days (negative = past), issued `issuedAgo` days ago; drafts have neither. */
+export type InvoiceSeed = {
+  number: string;
+  company: string;
+  amount: number;
+  dueIn: number | null;
+  issuedAgo: number | null;
+  status: "Draft" | "Sent" | "Viewed" | "Partially paid" | "Paid" | "Overdue";
+  paidPct: number;
+};
+export const INVOICE_SEEDS: InvoiceSeed[] = (
   [
-    ["INV-2048", "Lumen Finance", "$28,523", 9, "Due"],
-    ["INV-2047", "Vertex Health", "$9,640", -3, "Overdue"],
-    ["INV-2046", "Brightline Systems", "$13,300", 16, "Due"],
-    ["INV-2045", "Northstar Labs", "$4,200", -12, "Paid"],
-    ["INV-2044", "Kitepay", "$7,690", 23, "Due"],
-    ["INV-2043", "Meridian Bank", "$18,800", -20, "Paid"],
-    ["INV-2042", "Clearpath Logistics", "$31,000", -6, "Overdue"],
-    ["INV-2041", "Atlas Commerce", "$21,000", -34, "Paid"],
+    ["INV-0242", "Northstar Labs", 12400, 8, 6, "Sent", 0],
+    ["INV-0241", "Vertex Health", 8250, 6, 8, "Viewed", 0],
+    ["INV-0240", "Atlas Commerce", 3600, 3, 11, "Partially paid", 50],
+    ["INV-0239", "Clearpath Logistics", 5900, 0, 14, "Viewed", 0],
+    ["INV-0238", "Lumen Finance", 14800, -2, 16, "Paid", 100],
+    ["INV-0237", "HarborWorks", 4120, -9, 23, "Overdue", 0],
+    ["INV-0236", "Brightline Systems", 22500, -11, 25, "Paid", 100],
+    ["INV-0235", "Vertex Health", 3980, -21, 36, "Overdue", 0],
+    ["INV-0234", "GreenPulse", 6300, -14, 28, "Paid", 100],
+    ["INV-0233", "TechHive", 9750, null, null, "Draft", 0],
+    ["INV-0232", "Skyline Ventures", 1740, -17, 31, "Paid", 100],
   ] as const
-).map(([number, company, amount, dueIn, state]) => {
-  const due = daysAgo(-dueIn).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+).map(([number, company, amount, dueIn, issuedAgo, status, paidPct]) => ({ number, company, amount, dueIn, issuedAgo, status, paidPct }));
+
+const INVOICES: CrmRecord[] = INVOICE_SEEDS.map((inv) => {
+  const due = inv.dueIn === null ? "Not sent" : daysAgo(-inv.dueIn).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const amount = `$${inv.amount.toLocaleString("en-US")}`;
   return {
     type: "invoice",
-    id: number.toLowerCase(),
-    name: `${number} · ${company}`,
-    company,
+    id: inv.number.toLowerCase(),
+    name: `${inv.number} · ${inv.company}`,
+    company: inv.company,
     amount,
     due,
-    invoiceState: state,
-    also: [company, amount],
+    invoiceState: inv.status === "Paid" ? "Paid" : inv.status === "Overdue" ? "Overdue" : "Due",
+    also: [inv.company, amount],
   };
 });
 
