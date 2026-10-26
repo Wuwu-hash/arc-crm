@@ -245,6 +245,8 @@
 
 /* ---------- recent deals table */
 .table {
+  /* 14px of air after the last column, also at the end of a sideways scroll */
+  padding-right: 14px;
   overflow: auto hidden;
   scrollbar-width: thin;
   scrollbar-color: #333 transparent;
