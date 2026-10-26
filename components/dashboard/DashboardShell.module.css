@@ -163,7 +163,7 @@
   padding: 6px;
   overflow: hidden;
   border-radius: 8px;
-  color: var(--fg-2);
+  color: #7f7f7f; /* same grey as the outline icons; the active row goes white */
   font-size: 14px;
   line-height: normal;
   text-decoration: none;

@@ -29,8 +29,8 @@ const icon = (name: string) => `/dashboard/${name}.svg`;
 // pages that exist so far; the rest of the nav is still "#"
 const NAV_HREF: Record<string, string> = { Overview: "/dashboard", Leads: "/leads", Invoices: "/invoices" };
 
-// the dashboard's own sidebar says "Overview"; the other tabs' frames (Leads, Pip, Invoice) relabel a couple of rows
-const APP_LABEL: Record<string, string> = { Overview: "Dashboard", Invoices: "Invoice" };
+// nav icons come in pairs: the active row gets the filled glyph in white, the rest the outline in grey
+const navIcon = (name: string, active: boolean) => `/dashboard/nav/${name}-${active ? "filled" : "regular"}.svg`;
 const SAMPLE_KEY = "arc.sample";
 
 const NAV = [
@@ -251,7 +251,7 @@ export function DashboardShell({
                     <ul className={styles.navList}>
                       {group.items.map((item) => {
                         const isActive = item.name === active;
-                        const label = isDashboard ? item.name : (APP_LABEL[item.name] ?? item.name);
+                        const label = item.name;
                         return (
                           <li
                             key={item.name}
@@ -281,7 +281,7 @@ export function DashboardShell({
                                 />
                               )}
                               <img
-                                src={icon(item.icon)}
+                                src={item.pip ? icon(item.icon) : navIcon(item.icon, isActive)}
                                 alt=""
                                 className={
                                   item.pip ? styles.navPip : styles.navIcon
