@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArcLogo } from "@/components/onboarding/ArcLogo";
@@ -27,7 +27,7 @@ import styles from "./DashboardShell.module.css";
 const icon = (name: string) => `/dashboard/${name}.svg`;
 
 // pages that exist so far; the rest of the nav is still "#"
-const NAV_HREF: Record<string, string> = { Overview: "/dashboard", Leads: "/leads" };
+const NAV_HREF: Record<string, string> = { Overview: "/dashboard", Leads: "/leads", Invoices: "/invoices" };
 
 const NAV = [
   {
@@ -66,9 +66,15 @@ function initials(name: string) {
   ).toUpperCase();
 }
 
+/** what pages rendered inside the shell can ask of it */
+type Shell = { say: (text: string) => void; openPip: (question?: string) => void };
+const ShellContext = createContext<Shell>({ say: () => {}, openPip: () => {} });
+export const useShell = () => useContext(ShellContext);
+
 type Props = {
-  /** which page fills the main column */
-  page?: "overview" | "leads";
+  /** which page fills the main column ("custom" renders `children`) */
+  page?: "overview" | "leads" | "custom";
+  children?: ReactNode;
   active?: string;
   /** open the Getting started checklist on arrival (off for the blurred copy behind the review card) */
   gettingStarted?: boolean;
@@ -77,6 +83,7 @@ type Props = {
 /** The new, empty workspace (Figma "Dashboard"). The review step shows it blurred behind its card. */
 export function DashboardShell({
   page = "overview",
+  children,
   active = page === "leads" ? "Leads" : "Overview",
   gettingStarted = false,
 }: Props) {
@@ -169,6 +176,7 @@ export function DashboardShell({
     if (id === "explore-sample") return explore();
     if (id === "go-overview") return page === "overview" || router.push("/dashboard");
     if (id === "go-leads") return page === "leads" || router.push("/leads");
+    if (id === "go-invoices") return router.push("/invoices");
     if (id.startsWith("go-")) {
       const page = id.slice(3);
       return say(`${page[0].toUpperCase()}${page.slice(1)} is coming soon`);
@@ -386,7 +394,9 @@ export function DashboardShell({
           {/* the page and Pip side by side: opening Pip squeezes the page rather than covering it */}
           <div className={styles.body}>
             <div className={styles.page}>
-            {page === "leads" ? (
+            {page === "custom" ? (
+            <ShellContext.Provider value={{ say, openPip }}>{children}</ShellContext.Provider>
+          ) : page === "leads" ? (
               <LeadsContent
                 added={addedLeads}
                 onAddLead={() => createLead()}

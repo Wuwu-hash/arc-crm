@@ -101,3 +101,22 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Download PDF on an invoice: print only the invoice sheet */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  [data-print-area],
+  [data-print-area] * {
+    visibility: visible;
+  }
+
+  [data-print-area] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+}

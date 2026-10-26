@@ -1,0 +1,407 @@
+/* Figma "Paper": #0e0e0e sheet of #161616 blocks; numbers in Geist Mono. Sizes are the preview's (sm),
+   with the details page (lg) scaled up to its 776px column. */
+.paper {
+  --mono: var(--font-geist-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 8px 22px;
+  border-radius: 12px;
+  background: #0e0e0e;
+  font-family: var(--font);
+  line-height: normal;
+}
+
+.paper[data-size="lg"] {
+  gap: 12.5px;
+  padding: 12px 12px 26px;
+}
+
+.block {
+  display: flex;
+  padding: 12px;
+  border-radius: 8px;
+  background: #161616;
+}
+
+.block[data-kind="head"],
+.block[data-kind="parties"] {
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.block[data-kind="items"] {
+  flex-direction: column;
+}
+
+.block[data-kind="totals"] {
+  justify-content: flex-end;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+/* ---------- header */
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.logo {
+  width: 16px;
+  height: 16px;
+  max-width: none;
+  border-radius: 4px;
+  background: #000;
+  object-fit: cover;
+}
+
+.brandName {
+  color: #fff;
+  font-size: 9.6px;
+  font-weight: 600;
+}
+
+.word {
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.28px;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 0;
+  font-size: 10px;
+}
+
+.meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 100%;
+}
+
+.meta dt {
+  color: #adadad;
+}
+
+.meta dd {
+  margin: 0;
+  color: #fff;
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.paper[data-size="lg"] .brand {
+  gap: 14px;
+}
+
+.paper[data-size="lg"] .brandRow {
+  gap: 8px;
+}
+
+.paper[data-size="lg"] .logo {
+  width: 25px;
+  height: 25px;
+  border-radius: 6px;
+}
+
+.paper[data-size="lg"] .brandName {
+  font-size: 15px;
+}
+
+.paper[data-size="lg"] .word {
+  font-size: 20px;
+  letter-spacing: 0.4px;
+}
+
+.paper[data-size="lg"] .meta {
+  gap: 6px;
+  font-size: 12px;
+}
+
+.paper[data-size="lg"] .meta div {
+  gap: 16px;
+}
+
+/* ---------- parties */
+.party {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+  min-width: 0;
+}
+
+.party[data-right] {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.kicker {
+  color: #adadad;
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: 0.42px;
+}
+
+.partyName {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.partyName[data-empty] {
+  color: #5c5c5c;
+}
+
+.partyLine {
+  overflow: hidden;
+  color: #adadad;
+  font-size: 8px;
+  line-height: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.paper[data-size="lg"] .block[data-kind="parties"] {
+  justify-content: flex-start;
+  gap: 40px;
+}
+
+.paper[data-size="lg"] .party {
+  flex: 1;
+  gap: 4px;
+}
+
+.paper[data-size="lg"] .kicker {
+  font-size: 11px;
+  letter-spacing: 0.66px;
+}
+
+.paper[data-size="lg"] .partyName {
+  font-size: 14px;
+}
+
+.paper[data-size="lg"] .partyLine {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* ---------- line items */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 200fr) 70fr 100fr minmax(56px, 72fr);
+  align-items: start;
+  gap: 4px;
+  padding: 9px 0;
+  border-bottom: 0.64px solid #202020;
+  color: #fff;
+  font-size: 12px;
+  animation: row-in 200ms ease both;
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row[data-head] {
+  color: #adadad;
+  font-size: 10px;
+  font-weight: 500;
+  animation: none;
+}
+
+.desc {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.itemTitle {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.itemSub {
+  overflow: hidden;
+  color: #adadad;
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.qty {
+  font-size: 8px;
+}
+
+.amount {
+  font-weight: 500;
+}
+
+.row[data-placeholder] {
+  align-items: center;
+  animation: none;
+}
+
+.bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: #222;
+}
+
+.desc .bar + .bar {
+  margin-top: 4px;
+}
+
+.paper[data-size="lg"] .row {
+  grid-template-columns: minmax(0, 312fr) 109fr 156fr minmax(80px, 160fr);
+  padding: 14px 0;
+  border-bottom-width: 1px;
+  font-size: 13px;
+}
+
+.paper[data-size="lg"] .row[data-head] {
+  font-size: 13px;
+}
+
+.paper[data-size="lg"] .desc {
+  gap: 3px;
+}
+
+.paper[data-size="lg"] .itemSub {
+  font-size: 12px;
+}
+
+.paper[data-size="lg"] .qty {
+  font-size: 13px;
+}
+
+/* ---------- totals */
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 173px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.totals dt {
+  color: #adadad;
+}
+
+.totals dd {
+  margin: 0;
+  color: #fff;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  padding-top: 6px;
+  border-top: 0.6px solid #202020;
+}
+
+.total dt {
+  color: #fff;
+}
+
+.paid {
+  color: #1f9d5c !important;
+}
+
+.balance {
+  padding-top: 7px;
+  border-top: 0.6px solid #202020;
+}
+
+.balance dt {
+  color: #bdbdbd;
+  font-weight: 500;
+}
+
+.balance dd {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.paper[data-size="lg"] .totals {
+  gap: 10px;
+  width: 296px;
+  font-size: 13px;
+}
+
+.paper[data-size="lg"] .total {
+  padding-top: 10px;
+  border-top-width: 1px;
+}
+
+.paper[data-size="lg"] .balance {
+  padding-top: 12px;
+  border-top-width: 1px;
+}
+
+.paper[data-size="lg"] .balance dd {
+  font-size: 18px;
+}
+
+/* ---------- note + torn edge */
+.note {
+  margin: 0;
+  color: #fff;
+  font-size: 8px;
+  line-height: 12px;
+}
+
+.paper[data-size="lg"] .note {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* the scalloped bottom edge, cut into the sheet (Figma "Group 2147236443") */
+.edge {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  height: 12px;
+  background: radial-gradient(circle at 8px 6px, #161616 6px, transparent 6.5px) 0 0 / 16.3px 12px repeat-x;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    animation: none;
+  }
+}

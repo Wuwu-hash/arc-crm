@@ -1,0 +1,586 @@
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding-top: 6px;
+  font-family: var(--font);
+  line-height: normal;
+}
+
+/* ---------- header: breadcrumbs + actions */
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-left: 18px;
+}
+
+.crumbs {
+  margin: 0;
+  color: #7f7f7f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  color: #cfcfcf;
+}
+
+.here {
+  color: #fff;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.secondary,
+.primary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.12),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.12);
+  transition: filter 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.secondary {
+  background: #232323;
+  color: #adadad;
+}
+
+.secondary[aria-pressed="true"],
+.secondary:hover {
+  background: #2a2a2a;
+  color: #ededed;
+}
+
+/* Send stays in the empty-state grey until the invoice can actually go (Figma Empty → Filling in) */
+.primary {
+  background: #3a3a3c;
+  color: #9a9a9a;
+}
+
+.primary img {
+  opacity: 0.6;
+}
+
+.primary[data-ready] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.primary[data-ready] img {
+  opacity: 1;
+}
+
+.primary[data-ready]:hover {
+  filter: brightness(1.1);
+}
+
+.secondary:focus-visible,
+.primary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.missing {
+  margin: -4px 0 0 18px;
+  color: #f26464;
+  font-size: 12px;
+}
+
+/* ---------- body: the form, and the preview sliding in beside it */
+.body {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding-bottom: 8px;
+}
+
+.card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 4px 4px;
+  border: 0.8px solid #202020;
+  border-radius: 12px;
+  background: #161616;
+  box-shadow:
+    inset 0 -1px 2px rgba(255, 255, 255, 0.12),
+    inset 0 1px 2px rgba(255, 255, 255, 0.12);
+}
+
+.cardHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 8px;
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 12px;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cardSub {
+  color: #7f7f7f;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.addItems {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.addItems:hover {
+  background: rgba(89, 131, 246, 0.1);
+}
+
+.addItems:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.well {
+  padding: 12px;
+  border-radius: 8px;
+  background: #0e0e0e;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* the dropdown / date look: #161616, 12px padding, chevron on the right */
+.select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #161616;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  transition: box-shadow 0.15s ease;
+}
+
+.select:hover {
+  box-shadow: inset 0 0 0 1px #2a2a2a;
+}
+
+.select:focus-visible,
+.select[data-open="true"] {
+  outline: 0;
+  box-shadow: inset 0 0 0 1px rgba(89, 131, 246, 0.6);
+}
+
+.field[data-error] .select,
+.form .field[data-error] .input {
+  box-shadow: inset 0 0 0 1px rgba(242, 100, 100, 0.55);
+}
+
+.placeholder {
+  color: #9a9a9a;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  max-width: none;
+  border-radius: 2px;
+  background: #232323;
+  color: #cfcfcf;
+  font-size: 9px;
+  font-weight: 600;
+  object-fit: cover;
+}
+
+.dateField {
+  position: relative;
+}
+
+/* the native date input sits on top, invisible, so clicks and keyboard reach the real picker */
+.dateInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.dateField:focus-within .select {
+  box-shadow: inset 0 0 0 1px rgba(89, 131, 246, 0.6);
+}
+
+/* ---------- line items */
+.items {
+  border: 0.8px solid #202020;
+  border-radius: 8px;
+}
+
+.items[data-error] {
+  border-color: rgba(242, 100, 100, 0.45);
+}
+
+.itemsHead,
+.item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 56px 150px 150px 29px;
+  align-items: start;
+}
+
+.itemsHead {
+  align-items: center;
+  height: 42px;
+  border-radius: 8px 8px 0 0;
+  background: #161616;
+  color: #7f7f7f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.itemsHead > span:nth-child(2) {
+  padding-left: 4px;
+}
+
+.itemsHead > span:nth-child(3),
+.itemsHead > span:nth-child(4),
+.itemsHead > span:nth-child(5) {
+  padding-left: 12px;
+}
+
+.handleCell {
+  display: grid;
+  place-items: center;
+  height: 60px;
+}
+
+.itemsHead .handleCell {
+  height: 42px;
+}
+
+.item {
+  border-top: 0.8px solid #1a1a1a;
+  transition: background 0.15s ease;
+}
+
+.item:first-of-type {
+  border-top: 0;
+}
+
+.item[data-over] {
+  background: rgba(89, 131, 246, 0.06);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.handle {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  cursor: grab;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.itemDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 8px;
+}
+
+.itemLabel {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.itemLabel + .input {
+  margin-top: -2px;
+}
+
+.form .input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  outline: 0;
+  background: #161616;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  transition: box-shadow 0.15s ease;
+}
+
+.form .input::placeholder {
+  color: #9a9a9a;
+}
+
+.form .input:focus {
+  box-shadow: inset 0 0 0 1px rgba(89, 131, 246, 0.6);
+}
+
+.form .textarea {
+  height: 101px;
+  resize: none;
+  line-height: 20px;
+}
+
+.numCell {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding: 0 12px;
+}
+
+.form .qty {
+  text-align: center;
+}
+
+.amount {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.amount[data-empty] {
+  color: #9a9a9a;
+}
+
+.trash {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  opacity: 0.8;
+}
+
+.trash:hover {
+  background: #232323;
+  opacity: 1;
+}
+
+.trash:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.runningTotal {
+  margin: 10px 4px 0;
+  color: #7f7f7f;
+  font-size: 12px;
+  text-align: right;
+}
+
+.runningTotal b {
+  color: #fff;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- notes */
+.notes {
+  height: 166px;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  outline: 0;
+  resize: none;
+  background: #101010;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.notes::placeholder {
+  color: #9a9a9a;
+}
+
+.notes:focus {
+  box-shadow: inset 0 0 0 1px rgba(89, 131, 246, 0.6);
+}
+
+/* ---------- preview */
+.preview {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  flex: none;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  padding: 0;
+  border: 0.8px solid transparent;
+  border-radius: 12px;
+  background: #161616;
+  transition:
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease,
+    padding 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.preview[data-open] {
+  width: 480px;
+  padding: 0 4px 4px;
+  opacity: 1;
+  border-color: #202020;
+  box-shadow:
+    inset 0 -1px 2px rgba(255, 255, 255, 0.12),
+    inset 0 1px 2px rgba(255, 255, 255, 0.12);
+}
+
+.preview > * {
+  width: 470px;
+}
+
+.previewHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 45px;
+  padding: 0 8px 0 12px;
+  color: #7f7f7f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #28282a;
+  box-shadow:
+    0 0 0 0.5px #000,
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+
+.close:hover {
+  background: #323234;
+}
+
+.close img {
+  max-width: none;
+}
+
+/* narrower screens: the preview floats over the form instead of squeezing it */
+@media (max-width: 1240px) {
+  .preview[data-open] {
+    position: fixed;
+    z-index: 70;
+    top: 76px;
+    right: 16px;
+    max-height: calc(100dvh - 92px);
+    overflow-y: auto;
+    box-shadow: 0 24px 60px -8px rgba(0, 0, 0, 0.7);
+  }
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .itemsHead,
+  .item {
+    grid-template-columns: 24px minmax(0, 1fr) 48px 104px 104px 29px;
+  }
+
+  .header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview {
+    transition: none;
+  }
+}
