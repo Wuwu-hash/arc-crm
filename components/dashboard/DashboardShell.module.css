@@ -1003,7 +1003,3 @@
 }
 
 /* the Pip nav item reads as on while the dock is open */
-.navItem[data-pip-open] {
-  background: #1c1c1c;
-  color: var(--fg);
-}

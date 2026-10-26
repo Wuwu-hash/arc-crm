@@ -271,7 +271,6 @@ export function DashboardShell({
                                 e.preventDefault();
                                 setPipOpen((o) => !o);
                               }}
-                              data-pip-open={(item.pip && pipOpen) || undefined}
                             >
                               {isActive && (
                                 <img
