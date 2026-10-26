@@ -29,6 +29,10 @@ const icon = (name: string) => `/dashboard/${name}.svg`;
 // pages that exist so far; the rest of the nav is still "#"
 const NAV_HREF: Record<string, string> = { Overview: "/dashboard", Leads: "/leads", Invoices: "/invoices" };
 
+// the dashboard's own sidebar says "Overview"; the other tabs' frames (Leads, Pip, Invoice) relabel a couple of rows
+const APP_LABEL: Record<string, string> = { Overview: "Dashboard", Invoices: "Invoice" };
+const SAMPLE_KEY = "arc.sample";
+
 const NAV = [
   {
     label: "Workspace",
@@ -89,6 +93,8 @@ export function DashboardShell({
 }: Props) {
   // the live app (not the blurred copy behind the review card): shortcuts and the checklist work
   const interactive = gettingStarted || page !== "overview";
+  // only the dashboard carries the setup chrome (Getting started, Meet Pip, trial, invite); every other tab is the lean version
+  const isDashboard = page === "overview";
   const { draft } = useDraft();
   const router = useRouter();
   const name = draft.name?.trim() || "You";
@@ -111,11 +117,34 @@ export function DashboardShell({
   const [mode, setMode] = useState<OverviewMode>("empty");
   const loadTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(loadTimer.current), []);
+  // the sample workspace stays on for the session, across tabs and reloads
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(SAMPLE_KEY) === "1") setMode("sample");
+    } catch {
+      /* storage blocked */
+    }
+  }, []);
+  const saveSample = (on: boolean) => {
+    try {
+      if (on) sessionStorage.setItem(SAMPLE_KEY, "1");
+      else sessionStorage.removeItem(SAMPLE_KEY);
+    } catch {
+      /* storage blocked */
+    }
+  };
   function explore() {
     setChecklistOpen(false);
     setMode("loading");
     clearTimeout(loadTimer.current);
-    loadTimer.current = setTimeout(() => setMode("sample"), 1800);
+    loadTimer.current = setTimeout(() => {
+      setMode("sample");
+      saveSample(true);
+    }, 1800);
+  }
+  function clearSample() {
+    setMode("empty");
+    saveSample(false);
   }
 
   const [leadOpen, setLeadOpen] = useState(false);
@@ -222,6 +251,7 @@ export function DashboardShell({
                     <ul className={styles.navList}>
                       {group.items.map((item) => {
                         const isActive = item.name === active;
+                        const label = isDashboard ? item.name : (APP_LABEL[item.name] ?? item.name);
                         return (
                           <li
                             key={item.name}
@@ -235,7 +265,7 @@ export function DashboardShell({
                               href={NAV_HREF[item.name] ?? "#"}
                               className={styles.navItem}
                               aria-current={isActive ? "page" : undefined}
-                              title={item.name}
+                              title={label}
                               onClick={(e) => {
                                 if (!item.pip) return;
                                 e.preventDefault();
@@ -258,7 +288,7 @@ export function DashboardShell({
                                 }
                               />
                               <span className={styles.navText}>
-                                {item.name}
+                                {label}
                               </span>
                             </Link>
                           </li>
@@ -275,7 +305,7 @@ export function DashboardShell({
 
           <div className={styles.sideBottom}>
             {/* not part of the sample workspace (Figma 07): it comes back when the sample is cleared */}
-            {mode !== "sample" && (
+            {isDashboard && mode !== "sample" && (
               <>
                 <div className={styles.pillWrap}>
                   <GettingStartedPill
@@ -289,6 +319,8 @@ export function DashboardShell({
                 <hr className={styles.rule} />
               </>
             )}
+            {isDashboard && (
+            <>
             <div className={styles.promo}>
               <div className={styles.promoArt}>
                 <img
@@ -322,6 +354,8 @@ export function DashboardShell({
               </div>
             </div>
             <hr className={styles.rule} />
+            </>
+            )}
             <div className={styles.meWrap}>
               <button
                 type="button"
@@ -361,6 +395,7 @@ export function DashboardShell({
               <kbd className={styles.searchKbd}>⌘K</kbd>
             </button>
             <div className={styles.topActions}>
+              {isDashboard && mode !== "sample" && (
               <button type="button" className={styles.trial}>
                 <img
                   src="/onboarding/dot-pending.svg"
@@ -371,14 +406,22 @@ export function DashboardShell({
                 <span className={styles.trialText}>Trial · 14 days left</span>
                 <span className={styles.trialCta}>Upgrade</span>
               </button>
-              {[
-                ["user-add-2", "Invite people"],
-                ["sun", "Theme"],
-                ["question", "Help"],
-                ["settings-5", "Settings"],
-              ].map(([name, label]) => (
+              )}
+              {(isDashboard
+                ? [
+                    ["user-add-2", "Invite people"],
+                    ["sun", "Theme"],
+                    ["question", "Help"],
+                    ["settings-5", "Settings"],
+                  ]
+                : [
+                    ["settings-5", "Settings"],
+                    ["question", "Help"],
+                    ["sun", "Theme"],
+                  ]
+              ).map(([name, label], i) => (
                 <div key={name} className={styles.topAction}>
-                  <span className={styles.vRule} aria-hidden />
+                  {(i > 0 || (isDashboard && mode !== "sample")) && <span className={styles.vRule} aria-hidden />}
                   <button
                     type="button"
                     className={styles.iconButton}
@@ -407,7 +450,7 @@ export function DashboardShell({
               <OverviewContent
                 mode={mode}
                 onExplore={explore}
-                onClear={() => setMode("empty")}
+                onClear={clearSample}
                 onCreateLead={() => createLead()}
                 onSearchAll={(q) => openSearch(q)}
               />
@@ -417,7 +460,7 @@ export function DashboardShell({
           </div>
         </div>
 
-        {interactive && mode !== "sample" && (
+        {isDashboard && interactive && mode !== "sample" && (
           <GettingStartedPopout
             open={checklistOpen}
             onClose={() => setChecklistOpen(false)}
