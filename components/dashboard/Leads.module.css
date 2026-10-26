@@ -140,7 +140,7 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #333 transparent;
-  padding: 0 0 8px 8px;
+  padding: 0 8px 8px;
   border: 0.8px solid #202020;
   border-radius: 12px;
   background: #161616;
@@ -152,10 +152,6 @@
 /* the leads table sits flush in its panel */
 .panel .table {
   /* the panel does the scrolling (both ways on tablets), so the sticky header can stick */
-  /* sized to its rows, so the 14px right gap is still there at the end of a sideways scroll */
-  box-sizing: border-box;
-  width: min-content;
-  min-width: 100%;
   overflow: visible;
   border: 0;
   border-radius: 0;
