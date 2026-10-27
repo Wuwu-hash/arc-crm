@@ -197,6 +197,85 @@
   min-width: 920px;
 }
 
+/* Figma "Invoices table": the panel's 8px inset, a #161616 header with dividers, and the rows in their
+   own box with 8px rounded corners and #2c2c2c lines */
+.panel.panel {
+  padding: 0 8px 8px;
+  border-color: #2c2c2c;
+}
+
+.panel.panel [role="table"] > [role="row"] > * {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.panel.panel [role="table"] > [role="row"]:first-child > * {
+  border-right: 0.8px solid #2c2c2c;
+  background: #161616;
+  color: #adadad;
+}
+
+.panel.panel [role="table"] > [role="row"]:first-child > :first-child,
+.panel.panel [role="table"] > [role="row"]:first-child > :last-child {
+  border-right: 0;
+}
+
+.panel.panel [role="table"] > [role="row"]:not(:first-child) {
+  background: transparent;
+}
+
+.panel.panel [role="table"] > [role="row"]:not(:first-child):not([class*="empty"]) > * {
+  border-top: 0.8px solid #2c2c2c;
+  border-right: 0.8px solid #2c2c2c;
+  background: #101010;
+  color: #fff;
+}
+
+.panel.panel [role="table"] > [role="row"][data-selected] > * {
+  background: #141826;
+}
+
+.panel.panel [role="table"] > [role="row"]:not(:first-child) > :first-child {
+  border-left: 0.8px solid #2c2c2c;
+}
+
+/* client, due date and issued read grey */
+.panel.panel [role="table"] > [role="row"]:not(:first-child) > :nth-child(3),
+.panel.panel [role="table"] > [role="row"]:not(:first-child) > :nth-child(6),
+.panel.panel [role="table"] > [role="row"]:not(:first-child) > :nth-child(8) {
+  color: #adadad;
+}
+
+.panel.panel [role="table"] > [role="row"]:not(:first-child) > [data-due="late"][role="cell"] {
+  color: #f87171;
+}
+
+.panel.panel [role="table"] > [role="row"]:not(:first-child) > [data-due="today"][role="cell"] {
+  color: #cea500;
+}
+
+/* the curved border: the rows box rounds its four corners */
+.panel.panel [role="table"] > [role="row"]:nth-child(2) > :first-child {
+  border-top-left-radius: 8px;
+}
+
+.panel.panel [role="table"] > [role="row"]:nth-child(2) > :last-child {
+  border-top-right-radius: 8px;
+}
+
+.panel.panel [role="table"] > [role="row"]:last-child:not(:first-child) > :first-child {
+  border-bottom-left-radius: 8px;
+}
+
+.panel.panel [role="table"] > [role="row"]:last-child:not(:first-child) > :last-child {
+  border-bottom-right-radius: 8px;
+}
+
+/* the pinned columns keep the 8px inset clean when the rest scrolls under them */
+.panel.panel [role="table"] > [role="row"] > :first-child {
+  box-shadow: -8px 0 0 #161616;
+}
+
 .row {
   cursor: pointer;
 }

@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { useScrollLock } from "@/components/ui/useScrollLock";
 import { useShell } from "../DashboardShell";
 import { InvoicePaper } from "./InvoicePaper";
 import {
@@ -66,6 +67,14 @@ export function InvoiceForm() {
   const { list, add } = useInvoices();
   const [form, setForm] = useState<Form>(empty);
   const [preview, setPreview] = useState(false);
+  // narrower windows show the preview as a modal: hold the page still and let Escape close it
+  useScrollLock(preview, "(max-width: 1240px)");
+  useEffect(() => {
+    if (!preview) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && window.matchMedia("(max-width: 1240px)").matches && setPreview(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [preview]);
   const [restored, setRestored] = useState(false);
   const [tried, setTried] = useState(false);
 
@@ -497,6 +506,7 @@ export function InvoiceForm() {
         </div>
 
         {/* ---------- live preview */}
+        <div className={f.previewScrim} data-open={preview || undefined} onClick={() => setPreview(false)} aria-hidden />
         <aside className={f.preview} aria-label="Invoice preview" data-open={preview || undefined} inert={!preview}>
           <div className={f.previewHead}>
             <span>Invoice Preview</span>
