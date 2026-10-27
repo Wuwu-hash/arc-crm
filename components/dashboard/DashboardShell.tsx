@@ -27,7 +27,7 @@ import styles from "./DashboardShell.module.css";
 const icon = (name: string) => `/dashboard/${name}.svg`;
 
 // pages that exist so far; the rest of the nav is still "#"
-const NAV_HREF: Record<string, string> = { Overview: "/dashboard", Leads: "/leads", Invoices: "/invoices" };
+const NAV_HREF: Record<string, string> = { Overview: "/dashboard", Leads: "/leads", Pip: "/pip", Invoices: "/invoices" };
 
 // nav icons come in pairs: the active row gets the filled glyph in white, the rest the outline in grey
 const navIcon = (name: string, active: boolean) => `/dashboard/nav/${name}-${active ? "filled" : "regular"}.svg`;
@@ -179,6 +179,11 @@ export function DashboardShell({
   const [pipOpen, setPipOpen] = useState(false);
   const [pipAsk, setPipAsk] = useState<{ text: string; key: number } | null>(null);
   const openPip = (question = "") => {
+    // on the Pip tab itself the question goes straight into the page's chat
+    if (active === "Pip") {
+      if (question.trim()) window.dispatchEvent(new CustomEvent("arc:pip-ask", { detail: question }));
+      return;
+    }
     setPipOpen(true);
     if (question.trim()) setPipAsk({ text: question, key: Date.now() });
   };
@@ -288,12 +293,7 @@ export function DashboardShell({
                               className={styles.navItem}
                               aria-current={isActive ? "page" : undefined}
                               title={label}
-                              onClick={(e) => {
-                                setNavOpen(false);
-                                if (!item.pip) return;
-                                e.preventDefault();
-                                setPipOpen((o) => !o);
-                              }}
+                              onClick={() => setNavOpen(false)}
                             >
                               {isActive && (
                                 <img
