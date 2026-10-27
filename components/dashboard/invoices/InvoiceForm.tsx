@@ -67,6 +67,15 @@ export function InvoiceForm() {
   const { list, add } = useInvoices();
   const [form, setForm] = useState<Form>(empty);
   const [preview, setPreview] = useState(false);
+  // narrower windows show the preview as a modal, with the full-size invoice (the one on the details page)
+  const [modal, setModal] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1240px)");
+    const sync = () => setModal(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
   // narrower windows show the preview as a modal: hold the page still and let Escape close it
   useScrollLock(preview, "(max-width: 1240px)");
   useEffect(() => {
@@ -514,7 +523,7 @@ export function InvoiceForm() {
               <img src="/dashboard/close-sm.svg" alt="" width={9.4} height={9.4} />
             </button>
           </div>
-          <InvoicePaper inv={paperInv} size="sm" />
+          <InvoicePaper inv={paperInv} size={modal ? "lg" : "sm"} />
         </aside>
       </div>
     </div>

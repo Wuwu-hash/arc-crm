@@ -67,7 +67,7 @@
 
 .brandName {
   color: #fff;
-  font-size: 9.6px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -85,7 +85,7 @@
   align-items: flex-end;
   gap: 4px;
   margin: 0;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .meta div {
@@ -153,7 +153,7 @@
 
 .kicker {
   color: #adadad;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.42px;
 }
@@ -171,7 +171,7 @@
 .partyLine {
   overflow: hidden;
   color: #adadad;
-  font-size: 8px;
+  font-size: 12px;
   line-height: 11.5px;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -188,7 +188,7 @@
 }
 
 .paper[data-size="lg"] .kicker {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.66px;
 }
 
@@ -220,7 +220,7 @@
 
 .row[data-head] {
   color: #adadad;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   animation: none;
 }
@@ -242,13 +242,13 @@
 .itemSub {
   overflow: hidden;
   color: #adadad;
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .qty {
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .amount {
@@ -346,7 +346,7 @@
 }
 
 .balance dd {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -374,7 +374,7 @@
 .note {
   margin: 0;
   color: #fff;
-  font-size: 8px;
+  font-size: 12px;
   line-height: 12px;
 }
 

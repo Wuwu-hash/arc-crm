@@ -582,7 +582,7 @@
     z-index: 70;
     top: 50%;
     left: 50%;
-    width: min(480px, calc(100vw - 32px));
+    width: min(600px, calc(100vw - 32px));
     max-height: calc(100dvh - 48px);
     padding: 0 4px 4px;
     overflow-y: auto;
@@ -684,19 +684,10 @@
     flex-wrap: wrap;
   }
 
-  /* phones: the preview modal sits near the top, clear of Safari's bottom bar */
+  /* phones: still centred, sized to the visible screen so Safari's bars never cover it */
   .preview,
   .preview[data-open] {
-    top: max(16px, env(safe-area-inset-top));
     max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  }
-
-  .preview {
-    transform: translate(-50%, 8px) scale(0.98);
-  }
-
-  .preview[data-open] {
-    transform: translate(-50%, 0);
   }
 }
 
