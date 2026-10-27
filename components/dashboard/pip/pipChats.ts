@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { INVOICE_SEEDS } from "../crmData";
 import { LEADS, money as usd } from "../leadsData";
-import { planRun, type Act, type Turn } from "./scenarios";
+import { planRun, type Act, type Run, type Turn } from "./scenarios";
 
 export type Seg = { text: string; bold?: boolean };
 export type Tone = "red" | "amber" | "green";
@@ -35,6 +35,41 @@ export type Group = "Today" | "Yesterday" | "Previous 7 days";
 export type Chat = { id: string; title: string; group: Group; pinned?: boolean; at: number; messages: Msg[] };
 
 const uid = () => Math.random().toString(36).slice(2, 9);
+
+// ---------- loading states: the side panel's run (think, plan, steps ticking off), played before the answer
+
+const RUNS = new Map<string, Run>();
+/** the script an answer plays while it loads; gone after a reload, when answers just show */
+export const runFor = (id: string) => RUNS.get(id);
+
+const think = (phase: Turn["phase"]) => (t: Turn): Turn => ({ ...t, phase });
+const stepTo = (i: number, patch: Partial<Turn["steps"][number]>) => (t: Turn): Turn => ({ ...t, steps: t.steps.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
+
+/** a plan from the answer's own steps, each one ticking off in turn */
+function syntheticRun(msg: PipMsg, q: string, title: string, reasoning: string): Run {
+  const turn: Turn = {
+    id: Date.now(),
+    question: q,
+    phase: "thinking",
+    reasoning,
+    runTitle: title,
+    steps: msg.stepList.map((label) => ({ label, status: "queued" as const })),
+    answer: [],
+    shown: 0,
+  };
+  const script: Act[] = [{ wait: 1000, apply: think("planning") }, { wait: 1500, apply: think("working") }];
+  msg.stepList.forEach((label, i) => {
+    const ms = 700 + ((label.length * 37) % 900);
+    script.push({ wait: 250, apply: stepTo(i, { status: "running" }) }, { wait: ms, apply: stepTo(i, { status: "done", time: `${(ms / 1000).toFixed(1)}s` }) });
+  });
+  script.push({ wait: 350, apply: think("writing") }, { wait: 0, stream: true });
+  return { turn, script };
+}
+
+const withRun = (msg: PipMsg, q: string, title: string, reasoning: string) => {
+  RUNS.set(msg.id, syntheticRun(msg, q, title, reasoning));
+  return msg;
+};
 
 // ---------- answers
 
@@ -119,7 +154,7 @@ function invoicesAnswer(): PipMsg {
 }
 
 /** play a side-panel run through to the end (taking the "both" branch when it asks) and keep the result */
-function settle(q: string): Turn {
+function settle(q: string): { t: Turn; run: Run } {
   const run = planRun(Date.now(), q);
   let t = run.turn;
   const play = (acts: Act[]) => {
@@ -135,12 +170,12 @@ function settle(q: string): Turn {
     return false;
   };
   play(run.script);
-  return t;
+  return { t, run };
 }
 
 /** any other question: the side panel's scripted run, reshaped for the page */
 function runAnswer(q: string): PipMsg {
-  const t = settle(q);
+  const { t, run } = settle(q);
   const paras = t.answer.map((p) => p.map((s) => ({ text: s.text, bold: s.accent })));
   const named = t.answer.flat().find((s) => s.accent)?.text ?? "";
   const summary = t.summary?.map((s) => s.text).join(", ");
@@ -153,6 +188,51 @@ function runAnswer(q: string): PipMsg {
     draft: t.draft ? { to: named.split(" at ")[0], subject: t.draft.subject, body: t.draft.body } : undefined,
     sources: t.draft ? [SRC_CRM, SRC_MAIL] : [SRC_CRM],
     avatar: t.draft ? "success" : "welcome",
+  };
+}
+
+/** the side panel's own run, when a page answer came from it: it pauses to ask, so take the full branch */
+function liveRun(q: string, msg: PipMsg) {
+  const run = planRun(Date.now(), q);
+  const script: Act[] = [];
+  for (const a of run.script) {
+    if (a.pause) {
+      script.push({ ...a, pause: false, apply: (t) => ({ ...(a.apply ? a.apply(t) : t), ask: undefined }) }, ...(run.branches?.just ?? []));
+      break;
+    }
+    script.push(a);
+  }
+  RUNS.set(msg.id, { ...run, script });
+}
+
+/** "draft a reminder for HarborWorks": a friendly nudge about what they owe */
+function reminderFor(q: string, name = "Gabby"): PipMsg | null {
+  const s = q.toLowerCase();
+  const inv = INVOICE_SEEDS.find((i) => s.includes(i.company.toLowerCase()) && i.status !== "Paid" && i.status !== "Draft");
+  if (!inv) return null;
+  const owed = Math.round(inv.amount * (1 - inv.paidPct / 100)).toLocaleString("en-US");
+  const late = (inv.dueIn ?? 0) < 0;
+  const contact = LEADS.find((l) => l.company === inv.company)?.name ?? "there";
+  const firstName = contact.split(" ")[0];
+  return {
+    role: "pip",
+    id: uid(),
+    steps: `Checked ${inv.number} and ${inv.company}'s payment history`,
+    stepList: [`Found ${inv.number} for ${inv.company}`, "Checked what's been paid so far", "Read how they've paid before", "Drafted a friendly reminder"],
+    paras: [
+      [
+        { text: `${inv.company} owes ` },
+        { text: `$${owed}`, bold: true },
+        { text: late ? ` on ${inv.number}, ${-(inv.dueIn ?? 0)} days late. They usually pay within 2 days of a nudge, so I kept it warm.` : ` on ${inv.number}. It isn't late yet, so this is a gentle heads-up.` },
+      ],
+    ],
+    draft: {
+      to: contact,
+      subject: `${inv.number} · quick reminder`,
+      body: `Hi ${firstName},\n\nHope the week's going well. A quick reminder that ${inv.number} for $${owed} ${late ? "is now past due" : "is coming up"}. The payment link is in the original email, and I'm happy to resend it.\n\nThanks so much,\n${name}`,
+    },
+    sources: [SRC_CRM, SRC_MAIL],
+    avatar: "success",
   };
 }
 
@@ -186,14 +266,21 @@ function draftFor(q: string, name = "Gabby"): PipMsg | null {
 
 export function answer(q: string, name?: string): PipMsg {
   const s = q.toLowerCase();
-  if (/risk|shaky|slipping/.test(s)) return riskAnswer();
-  if (/maya/.test(s) && /draft|check-?in|email|write/.test(s)) return mayaDraft(name);
+  if (/risk|shaky|slipping/.test(s)) return withRun(riskAnswer(), q, "Finding deals at risk", "I'll pull this quarter's deals, read the latest emails and call notes, and flag the ones going quiet.");
+  if (/maya/.test(s) && /draft|check-?in|email|write/.test(s))
+    return withRun(mayaDraft(name), q, "Drafting a check-in", "I'll read Maya's thread and the proposal activity, then keep it short.");
+  if (/remind/.test(s)) {
+    const r = reminderFor(q, name);
+    if (r) return withRun(r, q, "Drafting a reminder", "I'll check the invoice and how they've paid before, then write something friendly.");
+  }
   if (/draft|write|email|check-?in|follow-?up/.test(s)) {
     const d = draftFor(q, name);
-    if (d) return d;
+    if (d) return withRun(d, q, "Drafting a follow-up", "I'll find who's on the deal, read where you left things and write something short.");
   }
-  if (/paid|invoice|owe|overdue/.test(s)) return invoicesAnswer();
-  return runAnswer(q);
+  if (/paid|invoice|owe|overdue/.test(s)) return withRun(invoicesAnswer(), q, "Checking invoices", "I'll read every invoice, match the payments and sort what's still owed.");
+  const msg = runAnswer(q);
+  liveRun(q, msg);
+  return msg;
 }
 
 /** a short title from the first question */
@@ -204,32 +291,35 @@ export function titleFor(q: string) {
 
 // ---------- seed (the Figma history)
 
-const SEED: { title: string; group: Group; q: string; pinned?: boolean }[] = [
-  { title: "Weekly pipeline check", group: "Today", q: "How's my pipeline looking this week?", pinned: true },
-  { title: "Deals at risk this quarter", group: "Today", q: "Which deals are at risk this quarter?" },
-  { title: "Follow-ups for Northstar Labs", group: "Today", q: "What follow-ups do I owe Northstar Labs?" },
-  { title: "Q4 forecast summary", group: "Yesterday", q: "Summarise the Q4 forecast" },
-  { title: "Who hasn't paid yet?", group: "Yesterday", q: "Who hasn't paid yet?" },
-  { title: "Lumen Finance call recap", group: "Previous 7 days", q: "Recap my last call with Lumen Finance" },
-  { title: "Best time to email Atlas Commerce about renewal", group: "Previous 7 days", q: "When's the best time to email Atlas Commerce about renewal?" },
-  { title: "Win rate by owner", group: "Previous 7 days", q: "What's the win rate by owner?" },
-  { title: "Clean up duplicate leads", group: "Previous 7 days", q: "Find duplicate leads I should clean up" },
+const SEED: { title: string; group: Group; qs: string[]; pinned?: boolean }[] = [
+  { title: "Weekly pipeline check", group: "Today", pinned: true, qs: ["How's my pipeline looking this week?", "Which deals should I follow up on first?", "Draft a follow-up for Atlas Commerce"] },
+  { title: "Deals at risk this quarter", group: "Today", qs: [] },
+  { title: "Follow-ups for Northstar Labs", group: "Today", qs: ["What's the latest with Northstar Labs?", "What follow-ups do I owe them?", "Draft a follow-up for Olivia Carter"] },
+  { title: "Q4 forecast summary", group: "Yesterday", qs: ["Summarise the Q4 forecast", "Which deals are at risk this quarter?", "Which deals should I follow up on first?"] },
+  { title: "Who hasn't paid yet?", group: "Yesterday", qs: ["Who hasn't paid yet?", "Draft a reminder for HarborWorks", "Draft a reminder for Vertex Health"] },
+  { title: "Lumen Finance call recap", group: "Previous 7 days", qs: ["Recap my last call with Lumen Finance", "Draft a follow-up for Lumen Finance"] },
+  { title: "Best time to email Atlas Commerce about renewal", group: "Previous 7 days", qs: ["When's the best time to email Atlas Commerce about renewal?", "Draft a follow-up for Atlas Commerce"] },
+  { title: "Win rate by owner", group: "Previous 7 days", qs: ["What's the win rate by owner?", "Which deals should I follow up on first?"] },
+  { title: "Clean up duplicate leads", group: "Previous 7 days", qs: ["Find duplicate leads I should clean up", "Which leads have gone quiet?"] },
 ];
 
 function seed(name?: string): Chat[] {
   const now = Date.now();
-  return SEED.map((c, i) => {
+  const chats = SEED.map((c, i) => {
     const messages: Msg[] =
       c.title === "Deals at risk this quarter"
-        ? [{ role: "you", id: uid(), text: c.q }, riskAnswer(), { role: "you", id: uid(), text: "Draft a check-in for Maya" }, mayaDraft(name)]
-        : [{ role: "you", id: uid(), text: c.q }, answer(c.q, name)];
+        ? [{ role: "you", id: uid(), text: "Which deals are at risk this quarter?" }, riskAnswer(), { role: "you", id: uid(), text: "Draft a check-in for Maya" }, mayaDraft(name)]
+        : c.qs.flatMap((q) => [{ role: "you" as const, id: uid(), text: q }, answer(q, name)]);
     return { id: `c${i}`, title: c.title, group: c.group, pinned: c.pinned, at: now - i * 60_000, messages };
   });
+  // the history is already "read": nothing in it plays its loading states
+  RUNS.clear();
+  return chats;
 }
 
 // ---------- store (session only, like the rest of the app)
 
-const KEY = "arc.pip.chats";
+const KEY = "arc.pip.chats.v2";
 let cache: Chat[] | null = null;
 const listeners = new Set<() => void>();
 

@@ -7,7 +7,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { useDraft } from "@/components/onboarding/OnboardingDraft";
 import { useScrollLock } from "@/components/ui/useScrollLock";
 import { useShell } from "../DashboardShell";
-import { answer, newId, titleFor, usePipChats, type Chat, type Group, type PipMsg, type Seg } from "./pipChats";
+import { answer, newId, runFor, titleFor, usePipChats, type Chat, type Group, type PipMsg, type Seg } from "./pipChats";
+import type { Act, Step, Turn } from "./scenarios";
+import d from "./PipDock.module.css";
 import s from "./PipPage.module.css";
 
 /* eslint-disable @next/next/no-img-element */
@@ -43,6 +45,8 @@ const ICONS: Record<string, [number, number]> = {
   "starter-quiet": [16, 16],
   "thumb-up": [12.8155, 12.9003],
   "thumb-down": [12.8155, 12.9003],
+  "thumb-up-filled": [12.8155, 12.9003],
+  "thumb-down-filled": [12.8155, 12.9003],
 };
 function Icon({ name, box = 16, className }: { name: string; box?: number; className?: string }) {
   const [w, h] = ICONS[name] ?? [box, box];
@@ -657,8 +661,10 @@ function PipAnswer({
   onSchedule,
 }: { msg: PipMsg; live: boolean; onLiveDone: () => void; onTick: () => void } & Omit<ThreadProps, "chat" | "live" | "onLiveDone" | "onEditMine">) {
   const total = useMemo(() => msg.paras.reduce((n, p) => n + p.reduce((k, x) => k + x.text.length, 0), 0), [msg.paras]);
-  // thinking, then the words stream in, then the table / draft / actions
-  const [phase, setPhase] = useState<"thinking" | "writing" | "done">(live ? "thinking" : "done");
+  // the side panel's loading states: think, plan, steps ticking off; then the words stream in, then the extras
+  const [phase, setPhase] = useState<"working" | "writing" | "done">(live ? "working" : "done");
+  const [turn, setTurn] = useState<Turn | null>(null);
+  const [elapsed, setElapsed] = useState(0);
   const [shown, setShown] = useState(live ? 0 : total);
   const [stepsOpen, setStepsOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -666,8 +672,13 @@ function PipAnswer({
   useEffect(() => {
     if (!live) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const run = runFor(msg.id);
+    const timers: number[] = [];
     let raf = 0;
-    const t = window.setTimeout(() => {
+    const started = performance.now();
+    const clock = window.setInterval(() => setElapsed(performance.now() - started), 250);
+
+    const stream = () => {
       setPhase("writing");
       const start = performance.now();
       const dur = reduce ? 0 : Math.min(1800, total * 14);
@@ -677,15 +688,42 @@ function PipAnswer({
         onTick();
         if (n < total) raf = requestAnimationFrame(step);
         else {
+          clearInterval(clock);
           setPhase("done");
           onLiveDone();
           requestAnimationFrame(onTick);
         }
       };
       raf = requestAnimationFrame(step);
-    }, reduce ? 200 : 1100);
+    };
+
+    if (!run) {
+      timers.push(window.setTimeout(stream, reduce ? 200 : 1100));
+    } else {
+      let t = run.turn;
+      setTurn(t);
+      const acts: Act[] = run.script;
+      let i = 0;
+      const next = () => {
+        const a = acts[i++];
+        if (!a) return stream();
+        timers.push(
+          window.setTimeout(() => {
+            if (a.apply) {
+              t = a.apply(t);
+              setTurn(t);
+              onTick();
+            }
+            if (a.stream) stream();
+            else next();
+          }, reduce ? Math.min(a.wait, 120) : a.wait),
+        );
+      };
+      next();
+    }
     return () => {
-      clearTimeout(t);
+      timers.forEach(clearTimeout);
+      clearInterval(clock);
       cancelAnimationFrame(raf);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -708,8 +746,8 @@ function PipAnswer({
         <img src={ico(msg.avatar === "success" ? "pip-success" : "pip-welcome")} alt="" width={46.73} height={40.75} />
       </span>
       <div className={s.response}>
-        {phase === "thinking" ? (
-          <p className={`${s.steps} ${s.thinking}`}>Looking through your CRM…</p>
+        {phase === "working" ? (
+          <Progress turn={turn} elapsed={elapsed} />
         ) : (
           <button type="button" className={s.steps} aria-expanded={stepsOpen} onClick={() => setStepsOpen((o) => !o)}>
             {msg.steps}
@@ -723,7 +761,7 @@ function PipAnswer({
             ))}
           </ol>
         )}
-        {phase !== "thinking" &&
+        {phase !== "working" &&
           paras.map(
             (p, i) =>
               p.some((x) => x.text) && (
@@ -817,10 +855,10 @@ function PipAnswer({
               <Icon name="copy" />
             </button>
             <button type="button" className={s.iconBtn} aria-label="Good answer" aria-pressed={msg.vote === "up"} data-on={msg.vote === "up" || undefined} onClick={() => onVote(msg, "up")}>
-              <Icon name="thumb-up" />
+              <Icon name={msg.vote === "up" ? "thumb-up-filled" : "thumb-up"} />
             </button>
             <button type="button" className={s.iconBtn} aria-label="Bad answer" aria-pressed={msg.vote === "down"} data-on={msg.vote === "down" || undefined} onClick={() => onVote(msg, "down")}>
-              <Icon name="thumb-down" className={s.flip} />
+              <Icon name={msg.vote === "down" ? "thumb-down-filled" : "thumb-down"} className={s.flip} />
             </button>
             <button type="button" className={s.iconBtn} aria-label="Try again" onClick={() => onRedo(msg)}>
               <Icon name="redo" />
@@ -834,6 +872,120 @@ function PipAnswer({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+// ---------- loading states, drawn exactly as the side panel draws them
+
+const secs = (ms = 0) => `${Math.max(1, Math.round(ms / 1000))}s`;
+const PHASE: Record<Turn["phase"], string> = {
+  thinking: "Thinking…",
+  planning: "Planning",
+  working: "Working",
+  reading: "Reading sources",
+  input: "Needs your input",
+  writing: "Writing answer",
+  done: "Done",
+  partial: "Finished with an issue",
+  stopped: "Stopped",
+};
+const pipIcon = (name: string) => `/dashboard/pip/${name}.svg`;
+
+function stepIcon(st: Step) {
+  if (st.status === "running") return <img src={pipIcon("spin")} alt="" className={d.spin} />;
+  if (st.status === "done") return <img src={pipIcon("done")} alt="" />;
+  if (st.status === "paused") return <img src={pipIcon("paused")} alt="" />;
+  return <img src={pipIcon("queued")} alt="" />;
+}
+
+function Progress({ turn, elapsed }: { turn: Turn | null; elapsed: number }) {
+  const t = turn;
+  const phase = t?.phase ?? "thinking";
+  const n = t?.steps.length ?? 0;
+  const done = t?.steps.filter((x) => x.status === "done").length ?? 0;
+  const current = t?.steps.findIndex((x) => x.status === "running") ?? -1;
+  const showCard = !!t && phase !== "thinking";
+  return (
+    <div className={s.progress} aria-live="polite">
+      <div className={d.status}>
+        <span className={d.statusText}>
+          <span className={d.pipName}>Pip</span>
+          <span className={d.phase} data-phase={phase} data-live>
+            {PHASE[phase]}
+          </span>
+        </span>
+        <span className={d.timer}>{secs(elapsed)}</span>
+      </div>
+      {phase === "planning" && t?.reasoning && (
+        <div className={d.note}>
+          <span className={d.noteRail} />
+          <p>{t.reasoning}</p>
+        </div>
+      )}
+      {showCard && (
+        <div className={d.run}>
+          <div className={d.runHead}>
+            <img src={pipIcon("spin")} alt="" className={d.spin} />
+            <span className={d.runTitle}>{phase === "planning" ? "Plan" : t.runTitle}</span>
+            <span className={d.spacer} />
+            <span className={d.runCount}>{phase === "planning" ? `0 of ${n}` : `Step ${Math.max(1, current + 1 || done)} of ${n}`}</span>
+            {phase !== "planning" && <span className={d.runTime}>{secs(elapsed)}</span>}
+          </div>
+          <div className={d.runSteps}>
+            {t.steps.map((st, i) => (
+              <div key={i} className={d.step} data-status={st.status}>
+                <span className={d.rail}>
+                  {stepIcon(st)}
+                  {i < n - 1 && <span className={d.line} data-done={st.status === "done" || undefined} />}
+                </span>
+                <div className={d.stepBody}>
+                  <div className={d.stepTop}>
+                    <span className={d.stepLabel}>{st.status === "running" && st.runningLabel ? st.runningLabel : st.label}</span>
+                    {st.time && <span className={d.stepTime}>{st.time}</span>}
+                  </div>
+                  {st.sub && <p className={d.stepSub}>{st.sub}</p>}
+                  {st.chips && (
+                    <div className={d.chips}>
+                      {st.chips.map((c) => (
+                        <span key={c.label} className={d.chip}>
+                          <img src={pipIcon("crm")} alt="" />
+                          {c.label}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {st.sources?.map((src) => (
+                    <div key={src.title} className={d.source} data-skipped={src.verdict === "Skipped" || undefined}>
+                      <img src={pipIcon(src.kind === "call" ? "call" : src.verdict === "Skipped" ? "mail-dim" : "mail")} alt="" />
+                      <span className={d.sourceText}>
+                        <span className={d.sourceTitle}>{src.title}</span>
+                        <span className={d.sourceMeta}>{src.meta}</span>
+                      </span>
+                      {src.verdict === "Relevant" ? <span className={d.tag}>Relevant</span> : <span className={d.skipped}>Skipped</span>}
+                    </div>
+                  ))}
+                  {st.loadingSource && (
+                    <div className={d.sourceLoading} aria-hidden>
+                      <span />
+                      <span>
+                        <i />
+                        <i />
+                      </span>
+                    </div>
+                  )}
+                  {st.note && (
+                    <div className={d.note}>
+                      <span className={d.noteRail} />
+                      <p>{st.note}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -878,9 +1030,44 @@ function Composer({
     if (autoFocus && window.matchMedia("(hover: hover)").matches) ref.current?.focus();
   }, [autoFocus]);
 
+  // voice: the browser's built-in speech recognition fills the box as you talk
+  const [listening, setListening] = useState(false);
+  const rec = useRef<{ stop: () => void } | null>(null);
+  const base = useRef("");
+  useEffect(() => () => rec.current?.stop(), []);
+  const toggleVoice = () => {
+    if (listening) return rec.current?.stop();
+    const w = window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec };
+    const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Ctor) return say("Voice input isn't available in this browser");
+    const r = new Ctor();
+    r.lang = navigator.language || "en-US";
+    r.interimResults = true;
+    r.continuous = false;
+    base.current = text ? `${text.trimEnd()} ` : "";
+    r.onresult = (e) => {
+      let said = "";
+      for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
+      setText(base.current + said);
+    };
+    r.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") say("Allow microphone access to talk to Pip");
+      else if (e.error !== "aborted" && e.error !== "no-speech") say("Couldn't hear that, try again");
+    };
+    r.onend = () => {
+      setListening(false);
+      rec.current = null;
+      ref.current?.focus();
+    };
+    rec.current = r;
+    setListening(true);
+    r.start();
+  };
+
   const ready = !!text.trim() && !busy;
   const submit = () => {
     if (!ready) return;
+    rec.current?.stop();
     onSend(text);
     setText("");
   };
@@ -893,7 +1080,7 @@ function Composer({
 
   return (
     <div className={s.composer}>
-      <textarea ref={ref} className={s.input} rows={1} value={text} placeholder={placeholder} aria-label="Message Pip" onChange={(e) => setText(e.target.value)} onKeyDown={onKey} />
+      <textarea ref={ref} className={s.input} rows={1} value={text} placeholder={listening ? "Listening…" : placeholder} aria-label="Message Pip" onChange={(e) => setText(e.target.value)} onKeyDown={onKey} />
       <div className={s.compRow}>
         <div className={s.compLeft}>
           <button type="button" className={s.add} aria-label="Add to the chat" onClick={(e) => onMenu({ kind: "add", anchor: e.currentTarget.getBoundingClientRect() })}>
@@ -906,7 +1093,7 @@ function Composer({
           </button>
         </div>
         <div className={s.compRight}>
-          <button type="button" className={s.iconBtn} aria-label="Voice" onClick={() => say("Voice input is coming soon")}>
+          <button type="button" className={`${s.iconBtn} ${s.mic}`} aria-label={listening ? "Stop listening" : "Talk to Pip"} aria-pressed={listening} data-on={listening || undefined} onClick={toggleVoice}>
             <Icon name="mic" />
           </button>
           <button type="button" className={s.send} data-ready={ready || undefined} disabled={!ready} aria-label="Send" onClick={submit}>
@@ -917,6 +1104,17 @@ function Composer({
     </div>
   );
 }
+
+type SpeechRec = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  start: () => void;
+  stop: () => void;
+  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+  onerror: (e: { error: string }) => void;
+  onend: () => void;
+};
 
 // ---------- popovers and dialogs
 
@@ -930,9 +1128,11 @@ function Popover({ anchor, onClose, wide, children }: { anchor: DOMRect; onClose
     if (!el) return;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
-    const left = Math.max(8, Math.min(anchor.left, window.innerWidth - w - 8));
+    // 16px clear of the screen edges on phones, 8 elsewhere
+    const edge = window.innerWidth <= 760 ? 16 : 8;
+    const left = Math.max(edge, Math.min(anchor.left, window.innerWidth - w - edge));
     const below = anchor.bottom + 6;
-    const top = below + h > window.innerHeight - 8 ? Math.max(8, anchor.top - h - 6) : below;
+    const top = below + h > window.innerHeight - edge ? Math.max(edge, anchor.top - h - 6) : below;
     setPos({ left, top });
   }, [anchor]);
   useEffect(() => {

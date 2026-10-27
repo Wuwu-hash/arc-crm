@@ -61,6 +61,29 @@
   transform: rotate(180deg);
 }
 
+/* listening: the mic glows red and pulses */
+.mic[data-on] {
+  background: rgba(248, 113, 113, 0.16);
+  animation: listen 1.2s ease-in-out infinite;
+}
+
+.mic[data-on] img {
+  filter: none;
+}
+
+@keyframes listen {
+  50% {
+    box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.18);
+  }
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
 /* ---------- history */
 .history {
   display: flex;
@@ -1397,35 +1420,19 @@
     border-radius: 12px;
   }
 
-  /* chat history: a modal near the top with 16px each side, clear of Safari's bottom bar */
+  /* chat history: a drawer from the left over a dimmed chat, as ChatGPT and Claude do on phones */
   .page:not([data-history]) .history,
   .history {
     position: fixed;
     z-index: 120;
-    top: max(16px, env(safe-area-inset-top));
-    right: 16px;
+    top: 0;
     bottom: auto;
-    left: 16px;
-    width: auto;
-    max-width: 420px;
-    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    margin: 0 auto;
-    border-radius: 14px;
-    box-shadow: 0 24px 60px -8px rgba(0, 0, 0, 0.7);
-    opacity: 0;
-    transform: translateY(-8px) scale(0.98);
-    transition:
-      opacity 0.2s ease,
-      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s linear 0.25s;
-  }
-
-  .page[data-history] .history {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.2s ease,
-      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    left: 0;
+    width: min(320px, 86vw);
+    height: 100dvh;
+    padding: max(10px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
+    border-width: 0 1px 0 0;
+    border-radius: 0 14px 14px 0;
   }
 
   .historyScrim {
@@ -1515,19 +1522,9 @@
     padding-top: 56px;
   }
 
-  /* menus: a top modal, 16px each side, over a dimmed page */
-  .popScrim {
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-
+  /* menus stay by their button, kept 16px clear of the screen edges */
   .popover {
-    top: max(16px, env(safe-area-inset-top)) !important;
-    right: 16px;
-    left: 16px !important;
-    max-width: 420px;
-    margin: 0 auto;
+    max-width: calc(100vw - 32px);
     padding: 8px;
     border-radius: 14px;
   }
