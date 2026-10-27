@@ -329,6 +329,19 @@
   display: grid;
 }
 
+/* raised like the top bar's buttons, so it doesn't sit flat on the background */
+.histToggle,
+.histToggle:hover {
+  background: #28282a;
+  box-shadow:
+    0 0 0 0.5px #000,
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+
+.histToggle:hover {
+  background: #323234;
+}
+
 .title {
   display: flex;
   align-items: center;
@@ -806,9 +819,9 @@
 .composer {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  width: min(720px, calc(100% - 32px));
-  padding: 16px 10px 10px 18px;
+  gap: 10px;
+  width: min(640px, calc(100% - 32px));
+  padding: 12px 8px 8px 14px;
   border: 1px solid #2c2c2c;
   border-radius: 12px;
   background: #1a1a1a;
@@ -829,7 +842,7 @@
   background: transparent;
   color: #f2f2f2;
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 20px;
   resize: none;
 }
@@ -1004,27 +1017,30 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  width: min(720px, calc(100% - 32px));
-  margin-top: 16px;
+  width: min(640px, calc(100% - 32px));
+  margin-top: 14px;
 }
 
+/* the same pills as Pip's side panel suggestions */
 .page .starter {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px 8px 12px;
-  border: 1px solid #2a2a2a;
-  border-radius: 18px;
-  background: #1a1a1a;
-  color: #8c8c8c;
-  font-size: 13px;
-  font-weight: 500;
+  gap: 6px;
+  padding: 6px 12px 6px 10px;
+  border: 0;
+  border-radius: 50px;
+  background: #161616;
+  color: #adadad;
+  font-size: 12px;
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 1px 1px rgba(255, 255, 255, 0.08);
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .starter:hover {
-  background: #222;
-  color: #d4d4d4;
+  background: #1f1f1f;
+  color: #ededed;
 }
 
 /* ---------- popovers */
