@@ -663,6 +663,20 @@
 }
 
 @media (max-width: 760px) {
+  .pill {
+    justify-content: flex-start;
+    padding: 0 12px;
+  }
+
+  .pillLabel,
+  .pillCount {
+    display: block;
+  }
+
+  .chevron {
+    display: block;
+  }
+
   .backdrop {
     position: fixed;
     z-index: 48;

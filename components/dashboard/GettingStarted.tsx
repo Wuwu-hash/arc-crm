@@ -245,8 +245,8 @@ export function GettingStartedPopout({ open, onClose, steps, anchor, onAction }:
                   data-selected={s.id === hovered}
                   data-next={s.id === firstOpen}
                   disabled={s.done}
-                  onPointerEnter={() => !s.done && hoverStep(s.id)}
-                  onPointerLeave={leaveStep}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && !s.done && hoverStep(s.id)}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && leaveStep()}
                   onFocus={() => hoverStep(s.id)}
                   onBlur={leaveStep}
                   onClick={() => hoverStep(s.id)}
@@ -292,8 +292,8 @@ export function GettingStartedPopout({ open, onClose, steps, anchor, onAction }:
           style={{ top: previewTop ?? -9999, visibility: previewTop == null ? "hidden" : undefined }}
           role="region"
           aria-label={current.label}
-          onPointerEnter={() => hoverStep(current.id)}
-          onPointerLeave={leaveStep}
+          onPointerEnter={(e) => e.pointerType === "mouse" && hoverStep(current.id)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && leaveStep()}
         >
           <div className={styles.previewArt} aria-hidden>
             <StepArt id={current.id} />

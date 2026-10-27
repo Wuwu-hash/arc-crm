@@ -1195,3 +1195,23 @@
     transition: none !important;
   }
 }
+
+/* Safari tints its own top and bottom edges from the page behind them: give it the sidebar's
+   colour rather than the near-black page, and on phones put a strip of it under the home bar */
+:global(html):has(.shell) {
+  background: #161616;
+}
+
+@media (max-width: 760px) {
+  .shell::after {
+    content: "";
+    position: fixed;
+    z-index: 29;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: env(safe-area-inset-bottom, 0px);
+    background: #161616;
+    pointer-events: none;
+  }
+}

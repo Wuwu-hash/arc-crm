@@ -521,3 +521,28 @@
     animation: none;
   }
 }
+
+/* phones: the menu is a bottom card, so a field's submenu slides in over it and fills it */
+@media (max-width: 640px) {
+  .submenu {
+    z-index: 2;
+    top: 0 !important;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    overflow-y: auto;
+    padding: 8px;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: none;
+    animation-name: sub-slide;
+  }
+}
+
+@keyframes sub-slide {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
