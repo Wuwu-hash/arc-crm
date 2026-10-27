@@ -126,6 +126,7 @@
   gap: 12px;
   min-width: 0;
   padding-bottom: 8px;
+  container: invform / inline-size;
 }
 
 .card {
@@ -504,8 +505,9 @@
     padding 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* the full-size invoice (as on the details page) with room to breathe; the form gives up the space */
 .preview[data-open] {
-  width: 480px;
+  width: 560px;
   padding: 0 4px 4px;
   opacity: 1;
   border-color: #202020;
@@ -515,7 +517,7 @@
 }
 
 .preview > * {
-  width: 470px;
+  width: 550px;
 }
 
 .previewHead {
@@ -625,6 +627,22 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+
+  /* phones: still centred, sized to the visible screen so Safari's bars never cover it */
+  .preview,
+  .preview[data-open] {
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview {
+    transition: none;
+  }
+}
+
+/* a narrow form column (phones, or beside the open preview): each line item stacks */
+@container invform (max-width: 640px) {
   /* each line item stacks: title and description across, then quantity, rate and amount side by side */
   .itemsHead {
     display: none;
@@ -682,17 +700,5 @@
 
   .header {
     flex-wrap: wrap;
-  }
-
-  /* phones: still centred, sized to the visible screen so Safari's bars never cover it */
-  .preview,
-  .preview[data-open] {
-    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .preview {
-    transition: none;
   }
 }
