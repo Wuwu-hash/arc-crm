@@ -145,8 +145,9 @@
   overscroll-behavior: none;
   scrollbar-width: thin;
   scrollbar-color: #333 transparent;
-  padding: 0 8px 8px 0;
-  border: 0.8px solid #202020;
+  /* Figma "Leads" table: the rows box sits 8px in from the panel's sides and bottom */
+  padding: 0 8px 8px;
+  border: 1px solid #202020;
   border-radius: 12px;
   background: #161616;
   box-shadow:
@@ -187,6 +188,11 @@
   }
 }
 
+/* the pinned columns cover the 8px inset too, so nothing shows through it while the table scrolls sideways */
+.panel [role="row"] > :first-child {
+  box-shadow: -8px 0 0 #161616;
+}
+
 /* the column titles stay put while the rows scroll under them */
 .panel .table > :first-child {
   position: sticky;
@@ -195,7 +201,7 @@
   background: #161616;
 }
 
-.row[data-selected] {
+.row[data-selected] > * {
   background: #141826;
 }
 

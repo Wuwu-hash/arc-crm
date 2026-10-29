@@ -226,13 +226,7 @@ export function ContactsView() {
     <div className={le.page}>
       <div className={le.toolbar}>
         <div className={s.filters}>
-          <div className={c.view} role="group" aria-label="View">
-            {(["heat", "table"] as const).map((v) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-                {v === "heat" ? "Heat" : "Table"}
-              </button>
-            ))}
-          </div>
+          <ViewSwitch view={view} onChange={setView} />
 
           {view === "heat" ? (
             <>
@@ -384,7 +378,7 @@ export function ContactsView() {
       </div>
 
       {view === "heat" ? (
-        <>
+        <div key="heat" className={c.pane}>
           {restored && !bannerHidden && due.length > 0 && (
             <div className={c.banner} role="region" aria-label="Pip">
               <p className={c.bannerText}>
@@ -424,10 +418,11 @@ export function ContactsView() {
             </div>
           </div>
           <p className={c.legend}>Each square = one week of emails, calls and meetings</p>
-        </>
+        </div>
       ) : (
         <div
-          className={le.panelWrap}
+          key="table"
+          className={`${le.panelWrap} ${c.paneIn}`}
           data-more-right={hints.right || undefined}
           data-more-bottom={hints.bottom || undefined}
           data-more-left={hints.left || undefined}
@@ -564,6 +559,41 @@ export function ContactsView() {
           setOpenId(id);
         }}
       />
+    </div>
+  );
+}
+
+/** Heat / Table: the highlight slides to the picked view (sized to each label, since they differ) */
+function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  // the first placement doesn't animate in from nowhere; later ones slide
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => {
+    const btn = ref.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (btn) setPill({ x: btn.offsetLeft, w: btn.offsetWidth });
+  }, [view]);
+  useEffect(() => {
+    if (!pill || ready) return;
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, [pill, ready]);
+
+  return (
+    <div ref={ref} className={c.view} role="group" aria-label="View">
+      {pill && (
+        <span
+          className={c.viewPill}
+          data-ready={ready || undefined}
+          style={{ width: pill.w, transform: `translateX(${pill.x}px)` }}
+          aria-hidden
+        />
+      )}
+      {(["heat", "table"] as const).map((v) => (
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)}>
+          {v === "heat" ? "Heat" : "Table"}
+        </button>
+      ))}
     </div>
   );
 }

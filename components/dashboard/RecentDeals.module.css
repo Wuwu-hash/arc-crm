@@ -8,17 +8,23 @@
   white-space: nowrap;
 }
 
+/* "12 of 26 deals" as a small chip, so it sits visibly centred beside the bolder title */
 .count {
-  margin-left: 4px;
-  color: var(--fg-3);
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #232323;
+  color: var(--fg-2);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
+  line-height: 16px;
   font-variant-numeric: tabular-nums;
 }
 
-/* the search box keeps Figma's 158px and gains a clear button */
+/* the search box keeps Figma's 158px and gains a clear button; it and the date menu share one 28px height */
 .search {
   position: relative;
+  height: 28px;
 }
 
 .search input {
@@ -57,6 +63,11 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.dateWrap [aria-haspopup="menu"] {
+  height: 28px;
+  padding: 0 8px;
 }
 
 .linkIcon {

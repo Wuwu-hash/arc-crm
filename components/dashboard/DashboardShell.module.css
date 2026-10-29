@@ -995,6 +995,16 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  /* each sidebar route mounts a fresh page: ease it in rather than swapping hard.
+     No fill mode, so the transform is gone once it lands (fixed menus inside stay put) */
+  animation: page-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 /* the Pip nav item reads as on while the dock is open */
@@ -1187,6 +1197,10 @@
   .sidebar,
   .scrim {
     transition: none !important;
+  }
+
+  .page {
+    animation: none;
   }
 }
 

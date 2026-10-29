@@ -2,6 +2,7 @@
 
 /* ---------- view switch */
 .view {
+  position: relative;
   display: flex;
   flex: none;
   gap: 2px;
@@ -12,6 +13,8 @@
 }
 
 .view button {
+  position: relative;
+  z-index: 1;
   padding: 4px 10px;
   border: 0;
   background: transparent;
@@ -28,8 +31,44 @@
 }
 
 .view button[aria-pressed="true"] {
-  background: #2a2a2a;
   color: #fff;
+}
+
+/* the active highlight: one pill that slides between the labels */
+.viewPill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: 6px;
+  background: #2a2a2a;
+}
+
+.viewPill[data-ready] {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* switching views: the new one fades in and rises a touch */
+.pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.pane,
+.paneIn {
+  animation: pane-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .view button:focus-visible {
@@ -450,7 +489,7 @@
 .table.table.table [role="table"] > [role="row"]:not(:first-child) > :nth-child(4),
 .table.table.table [role="table"] > [role="row"]:not(:first-child) > :nth-child(5),
 .table.table.table [role="table"] > [role="row"]:not(:first-child) > :nth-child(6) {
-  color: #adadad;
+  color: var(--fg-2);
 }
 
 .table.table.table [role="table"] > [role="row"]:not(:first-child) > [data-late][role="cell"] {
@@ -1095,6 +1134,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .viewPill[data-ready] {
+    transition: none;
+  }
+
+  .pane,
+  .paneIn,
   .banner,
   .overlay,
   .drawer,

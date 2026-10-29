@@ -199,10 +199,10 @@
 }
 
 /* Figma "Invoices table": the panel's 8px inset, a #161616 header with dividers, and the rows in their
-   own box with 8px rounded corners and #2c2c2c lines */
+   own box with 8px rounded corners and #202020 lines */
 .panel.panel {
   padding: 0 8px 8px;
-  border-color: #2c2c2c;
+  border-color: #202020;
 }
 
 .panel.panel [role="table"] > [role="row"] > * {
@@ -211,9 +211,9 @@
 }
 
 .panel.panel [role="table"] > [role="row"]:first-child > * {
-  border-right: 0.8px solid #2c2c2c;
+  border-right: 1px solid #202020;
   background: #161616;
-  color: #adadad;
+  color: var(--fg-2);
 }
 
 .panel.panel [role="table"] > [role="row"]:first-child > :first-child,
@@ -226,8 +226,8 @@
 }
 
 .panel.panel [role="table"] > [role="row"]:not(:first-child):not([class*="empty"]) > * {
-  border-top: 0.8px solid #2c2c2c;
-  border-right: 0.8px solid #2c2c2c;
+  border-top: 1px solid #202020;
+  border-right: 1px solid #202020;
   background: #101010;
   color: #fff;
 }
@@ -237,14 +237,14 @@
 }
 
 .panel.panel [role="table"] > [role="row"]:not(:first-child) > :first-child {
-  border-left: 0.8px solid #2c2c2c;
+  border-left: 1px solid #202020;
 }
 
 /* client, due date and issued read grey */
 .panel.panel [role="table"] > [role="row"]:not(:first-child) > :nth-child(3),
 .panel.panel [role="table"] > [role="row"]:not(:first-child) > :nth-child(6),
 .panel.panel [role="table"] > [role="row"]:not(:first-child) > :nth-child(8) {
-  color: #adadad;
+  color: var(--fg-2);
 }
 
 .panel.panel [role="table"] > [role="row"]:not(:first-child) > [data-due="late"][role="cell"] {

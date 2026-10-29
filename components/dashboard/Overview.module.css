@@ -248,7 +248,7 @@
   overscroll-behavior-x: none;
   scrollbar-width: thin;
   scrollbar-color: #333 transparent;
-  border: 0.8px solid #202020;
+  border: 1px solid #202020;
   border-radius: 8px;
   background: #161616;
   box-shadow:
@@ -278,7 +278,7 @@
   display: flex;
   align-items: center;
   padding: 0 18px;
-  border-right: 0.8px solid #202020;
+  border-right: 1px solid #202020;
 }
 
 .headRow > .checkCell,
@@ -287,11 +287,11 @@
 }
 
 .headRow > .checkCell {
-  border-right: 0.8px solid #202020;
+  border-right: 1px solid #202020;
 }
 
+/* the row's colour lives on its cells, so the rows box's rounded corners show through */
 .row {
-  background: #101010;
   color: var(--fg);
 }
 
@@ -305,13 +305,43 @@
   gap: 6px;
   min-width: 0;
   padding: 0 18px;
-  border-top: 0.8px solid #202020;
-  border-right: 0.8px solid #202020;
+  border-top: 1px solid #202020;
+  background: #101010;
+  border-right: 1px solid #202020;
   white-space: nowrap;
 }
 
 .row > *:last-child {
   border-right: 0;
+}
+
+/* Figma "Recent deals": the rows sit in their own box under the header, with #202020 strokes between
+   rows, a closing stroke under the last one, and 8px rounded corners. Every table shares it. Strokes are
+   1px: Chrome rounds Figma's 0.8px down to a hairline on retina screens, 1px draws it at Figma's weight. */
+.row > :first-child {
+  border-left: 1px solid #202020;
+}
+
+.headRow + .row > :first-child,
+.row:first-child > :first-child {
+  border-top-left-radius: 8px;
+}
+
+.headRow + .row > :last-child,
+.row:first-child > :last-child {
+  border-top-right-radius: 8px;
+}
+
+.row:last-child > * {
+  border-bottom: 1px solid #202020;
+}
+
+.row:last-child > :first-child {
+  border-bottom-left-radius: 8px;
+}
+
+.row:last-child > :last-child {
+  border-bottom-right-radius: 8px;
 }
 
 .checkCell {
@@ -330,7 +360,10 @@
 .row > :nth-child(-n + 2) {
   position: sticky;
   z-index: 1;
-  background: inherit;
+}
+
+.headRow > :nth-child(-n + 2) {
+  background: #161616;
 }
 
 .headRow > :first-child,
