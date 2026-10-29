@@ -28,6 +28,11 @@
   --danger: #f2716b;
   --danger-ring: rgba(242, 113, 107, 0.16);
 
+  /* button surfaces (Figma "Open profile" / "New contact"): a light inner edge top and bottom */
+  --edge: 0 0 0 0.8px #070707;
+  --inset-surface: inset 0 -1px 2px rgba(255, 255, 255, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.12);
+  --inset-primary: inset 0 -4px 4px rgba(255, 255, 255, 0.12), inset 0 4px 4px rgba(255, 255, 255, 0.12);
+
   /* shape */
   --radius-sm: 4px;
   --radius: 8px;

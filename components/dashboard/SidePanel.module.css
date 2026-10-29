@@ -49,9 +49,7 @@
   border: 0;
   border-radius: 8px;
   background: #28282a;
-  box-shadow:
-    0 0 0 0.5px #000,
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  box-shadow: var(--edge), var(--inset-surface);
   transition: background 0.15s ease;
 }
 

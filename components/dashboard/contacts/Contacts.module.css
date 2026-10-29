@@ -1,0 +1,1104 @@
+/* Figma "Contacts": a Heat / Table switch, Pip's banner, the four heat columns, and the contact drawer */
+
+/* ---------- view switch */
+.view {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #2c2c2c;
+  border-radius: 9px;
+  background: #161616;
+}
+
+.view button {
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  color: #7f7f7f;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: normal;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.view button:hover {
+  color: #cfcfcf;
+}
+
+.view button[aria-pressed="true"] {
+  background: #2a2a2a;
+  color: #fff;
+}
+
+.view button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ---------- Pip's banner */
+.banner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid rgba(76, 135, 255, 0.35);
+  border-radius: 12px;
+  background: #121826;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.1),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+  animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bannerText {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  color: #dfe6ff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.bannerText img {
+  flex: none;
+}
+
+.bannerActions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.cta,
+.quiet {
+  padding: 6px 12px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: normal;
+  white-space: nowrap;
+  transition: background 0.15s ease, filter 0.15s ease, color 0.15s ease;
+}
+
+.cta {
+  background: var(--accent);
+  box-shadow: var(--inset-primary);
+  color: #fff;
+}
+
+.cta:hover {
+  filter: brightness(1.1);
+}
+
+.quiet {
+  color: #a1b4e6;
+}
+
+.quiet:hover {
+  background: rgba(89, 131, 246, 0.1);
+  color: #dfe6ff;
+}
+
+.cta:focus-visible,
+.quiet:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- the board */
+.boardScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(250px, 1fr));
+  align-items: start;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 10px;
+  border: 1px solid #232323;
+  border-radius: 14px;
+  background: #121212;
+}
+
+.colHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 4px;
+  line-height: normal;
+}
+
+.colTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.colDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: rgb(var(--heat));
+  box-shadow: 0 0 8px rgba(var(--heat), 0.6);
+}
+
+.colCount {
+  color: #7f7f7f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.colHint {
+  overflow: hidden;
+  color: #7f7f7f;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.strip {
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, rgba(var(--heat), 0.9), rgba(var(--heat), 0));
+}
+
+.colEmpty {
+  margin: 0;
+  padding: 18px 4px;
+  color: #6e6e6e;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---------- a person's card */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #262626;
+  border-radius: 10px;
+  background: #171717;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.1),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+  line-height: normal;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.card:hover,
+.card[data-open] {
+  border-color: rgba(89, 131, 246, 0.7);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cardName {
+  overflow: hidden;
+  color: #fff;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+.cardWhen {
+  flex: none;
+  font-size: 12px;
+}
+
+.cardSub {
+  margin: 0;
+  overflow: hidden;
+  color: #8a8a8a;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #242424;
+}
+
+.note {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: #a1b4e6;
+  font-size: 12px;
+}
+
+.note img {
+  flex: none;
+}
+
+.note span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* "Draft" reads as a link, and fills in when the card is hovered or open (Figma's Maya card) */
+.draftLink {
+  flex: none;
+  border: 0;
+  background: transparent;
+  padding: 3px 8px;
+  margin: -3px -8px -3px 0;
+  border-radius: 6px;
+  color: #8fa9ff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+  transition: background 0.15s ease, color 0.15s ease, margin 0.15s ease;
+}
+
+.card:hover .draftLink,
+.card[data-open] .draftLink {
+  margin-right: 0;
+  background: var(--accent);
+  box-shadow: var(--inset-primary);
+  color: #fff;
+}
+
+.draftLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sentTag {
+  flex: none;
+  color: #6e6e6e;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.legend {
+  flex: none;
+  margin: 0;
+  color: #6e6e6e;
+  font-size: 12px;
+  line-height: normal;
+}
+
+/* ---------- the 12 weeks: 12px on a card, a full row in the drawer */
+.weeks {
+  display: flex;
+  gap: 4px;
+}
+
+.week {
+  position: relative;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: rgba(var(--heat), var(--a));
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.12);
+}
+
+.week[data-level="0"] {
+  border: 1px solid #262626;
+  background: #1f1f1f;
+  box-shadow: none;
+}
+
+.weeksLg {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 6px;
+}
+
+.weeksLg .week {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 4px;
+}
+
+.weeksLg .week[data-level="0"] {
+  background: #1c1c1c;
+}
+
+/* hovering a week shows its count */
+.week::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  padding: 5px 8px;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  background: #1a1a1a;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  color: #ededed;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 2px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.week:hover::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* the weeks near the edges keep their tip inside the card */
+.weeks .week:nth-child(-n + 3)::after,
+.weeksLg .week:nth-child(-n + 3)::after {
+  left: 0;
+  transform: translate(0, 2px);
+}
+
+.weeks .week:nth-child(-n + 3):hover::after,
+.weeksLg .week:nth-child(-n + 3):hover::after {
+  transform: none;
+}
+
+.weeks .week:nth-last-child(-n + 3)::after,
+.weeksLg .week:nth-last-child(-n + 3)::after {
+  right: 0;
+  left: auto;
+  transform: translate(0, 2px);
+}
+
+.weeks .week:nth-last-child(-n + 3):hover::after,
+.weeksLg .week:nth-last-child(-n + 3):hover::after {
+  transform: none;
+}
+
+.months {
+  position: relative;
+  height: 14px;
+  color: #6e6e6e;
+  font-size: 11px;
+  line-height: normal;
+}
+
+.months span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.months span:last-child {
+  right: 0;
+}
+
+/* ---------- table: Figma's widths (Name 200, Company 170, Email 230, Last contacted and Status 150) */
+.table.table.table [role="row"]:not([class*="empty"]) {
+  grid-template-columns:
+    40px minmax(140px, 200px) minmax(130px, 170px) minmax(150px, 1fr) minmax(200px, 230px)
+    minmax(126px, 150px) minmax(126px, 150px) 40px;
+  min-width: 980px;
+}
+
+.table.table.table [role="table"] > [role="row"]:not(:first-child) > :nth-child(4),
+.table.table.table [role="table"] > [role="row"]:not(:first-child) > :nth-child(5),
+.table.table.table [role="table"] > [role="row"]:not(:first-child) > :nth-child(6) {
+  color: #adadad;
+}
+
+.table.table.table [role="table"] > [role="row"]:not(:first-child) > [data-late][role="cell"] {
+  color: #f87171;
+}
+
+/* ---------- the row menu: fixed, so the table's scroll box doesn't clip it */
+.rowMenu {
+  position: fixed;
+  z-index: 60;
+  top: auto;
+  left: auto;
+}
+
+/* ---------- drawer, over the app's usual dimmed overlay */
+.overlay {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade-in 180ms ease-out both;
+}
+
+.overlay[data-leaving] {
+  animation: fade-out 160ms ease-in both;
+}
+
+.drawer {
+  position: fixed;
+  z-index: 101;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, calc(100vw - 16px));
+  border: 1px solid #2c2c2c;
+  border-radius: 16px;
+  background: #141414;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.1),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.1),
+    -12px 0 40px rgba(0, 0, 0, 0.5);
+  color: #ededed;
+  font-family: var(--font);
+  line-height: normal;
+  animation: drawer-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.drawer[data-leaving] {
+  animation: drawer-out 180ms ease-in both;
+}
+
+.drawerBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+.drawerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid;
+  border-radius: 6px;
+  color: rgb(var(--heat));
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgb(var(--heat));
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav p {
+  margin: 0 2px 0 0;
+  color: #7f7f7f;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.navButton {
+  display: grid;
+  border: 0;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 8px;
+  background: #28282a;
+  box-shadow: var(--edge), var(--inset-surface);
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.navButton:hover:not(:disabled) {
+  background: #323234;
+}
+
+.navButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.navButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.navRule {
+  width: 1px;
+  height: 16px;
+  background: #2c2c2c;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.who h2 {
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.who p {
+  margin: 0;
+  color: #8a8a8a;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Figma "Open profile": #28282a with a dark edge and a soft light top and bottom */
+.secondary {
+  display: inline-flex;
+  border: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #28282a;
+  box-shadow: var(--edge), var(--inset-surface);
+  color: #d4d4d4;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: normal;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.secondary:hover {
+  background: #323234;
+  color: #fff;
+}
+
+.secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.noteForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: -8px;
+}
+
+.input {
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 12px;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  background: #0e0e0e;
+  color: #ededed;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  resize: vertical;
+}
+
+.input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.formRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* ---------- Pip's take */
+.take {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border: 1px solid rgba(76, 135, 255, 0.35);
+  border-radius: 12px;
+  background: #121826;
+}
+
+.takeHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #c9d7ff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.takeText {
+  margin: 0;
+  color: #dfe6ff;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.draftBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #232323;
+  border-radius: 10px;
+  background: #0e0e0e;
+}
+
+.draftBox > span {
+  color: #6e6e6e;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.draftBox p {
+  margin: 0;
+  color: #cfcfcf;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-wrap;
+}
+
+.draftBox .input {
+  min-height: 96px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #cfcfcf;
+}
+
+.takeActions {
+  display: flex;
+  gap: 6px;
+}
+
+.send,
+.edit {
+  padding: 7px 12px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: normal;
+  transition: background 0.15s ease, filter 0.15s ease;
+}
+
+.send {
+  background: var(--accent);
+  box-shadow: var(--inset-primary);
+  color: #fff;
+}
+
+.send:hover {
+  filter: brightness(1.1);
+}
+
+.send:disabled {
+  opacity: 0.5;
+  filter: none;
+  cursor: default;
+}
+
+/* doubled to beat the shell's `button { border: 0 }` */
+.edit.edit {
+  border: 1px solid #2c3550;
+  color: #cfd8f5;
+}
+
+.edit:hover {
+  background: rgba(89, 131, 246, 0.1);
+}
+
+.send:focus-visible,
+.edit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #19472f;
+  border-radius: 10px;
+  background: #102a1c;
+  color: #4ade80;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---------- drawer sections */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sectionHead span {
+  color: #8a8a8a;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.deal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #262626;
+  border-radius: 10px;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.deal > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stage {
+  padding: 2px 6px;
+  border: 1px solid;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.activity {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.activity li {
+  display: flex;
+  gap: 12px;
+}
+
+.activity time {
+  flex: none;
+  width: 52px;
+  color: #6e6e6e;
+}
+
+.activity span {
+  color: #d4d4d4;
+}
+
+.muted {
+  margin: 0;
+  color: #6e6e6e;
+  font-size: 13px;
+}
+
+/* ---------- check-in review */
+.review {
+  position: fixed;
+  z-index: 101;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 64px);
+  border: 1px solid #262626;
+  border-radius: 16px;
+  background: #161616;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 24px 60px -8px rgba(0, 0, 0, 0.6);
+  font-family: var(--font);
+  line-height: normal;
+  transform: translate(-50%, -50%);
+  animation: pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.review[data-leaving] {
+  animation: pop-out 160ms ease-in both;
+}
+
+.reviewHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid #232323;
+}
+
+.reviewHead h2 {
+  margin: 0 0 4px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.reviewHead p {
+  margin: 0;
+  color: #8a8a8a;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.reviewList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 16px 20px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+.reviewItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #232323;
+  border-radius: 10px;
+  background: #0e0e0e;
+}
+
+.reviewWho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.reviewWho > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.reviewItem p {
+  margin: 0;
+  color: #cfcfcf;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.reviewSent {
+  color: #4ade80;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.reviewFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px 18px;
+  border-top: 1px solid #232323;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes drawer-out {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+}
+
+/* ---------- smaller screens: the board scrolls sideways, then stacks on phones */
+@media (max-width: 1100px) {
+  .board {
+    grid-template-columns: repeat(4, 260px);
+  }
+}
+
+@media (max-width: 640px) {
+  .banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bannerActions {
+    justify-content: flex-end;
+  }
+
+  .board {
+    grid-template-columns: 1fr;
+  }
+
+  .drawer {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 16px 16px 0 0;
+    animation-name: sheet-in;
+  }
+
+  .drawer[data-leaving] {
+    animation-name: sheet-out;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner,
+  .overlay,
+  .drawer,
+  .review {
+    animation: none;
+  }
+}

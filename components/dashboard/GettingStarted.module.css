@@ -86,9 +86,7 @@
   padding: 0;
   border-radius: 8px;
   background: #28282a;
-  box-shadow:
-    0 0 0 0.5px #000,
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  box-shadow: var(--edge), var(--inset-surface);
   transition: background 0.15s ease;
 }
 
@@ -311,7 +309,7 @@
   padding: 6px 10px;
   border-radius: 7px;
   background: var(--accent);
-  box-shadow: 0 4px 14px rgba(89, 131, 246, 0.35);
+  box-shadow: var(--inset-primary), 0 4px 14px rgba(89, 131, 246, 0.35);
   color: #fff;
   font-size: 11px;
   line-height: normal;
@@ -361,6 +359,7 @@
 .previewPrimary {
   padding: 0 8px;
   background: var(--accent);
+  box-shadow: var(--inset-primary);
   color: #fff;
   font-size: 12px;
 }

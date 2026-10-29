@@ -176,6 +176,7 @@
 
 .cta {
   background: var(--accent);
+  box-shadow: var(--inset-primary);
   color: #fff;
 }
 

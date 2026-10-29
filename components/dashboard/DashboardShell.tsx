@@ -27,11 +27,12 @@ import styles from "./DashboardShell.module.css";
 const icon = (name: string) => `/dashboard/${name}.svg`;
 
 // pages that exist so far; the rest of the nav is still "#"
-const NAV_HREF: Record<string, string> = { Overview: "/dashboard", Leads: "/leads", Pip: "/pip", Invoices: "/invoices" };
+const NAV_HREF: Record<string, string> = { Overview: "/dashboard", Leads: "/leads", Contacts: "/contacts", Pip: "/pip", Invoices: "/invoices" };
 
 // nav icons come in pairs: the active row gets the filled glyph in white, the rest the outline in grey
 const navIcon = (name: string, active: boolean) => `/dashboard/nav/${name}-${active ? "filled" : "regular"}.svg`;
 const SAMPLE_KEY = "arc.sample";
+const PROMO_KEY = "arc.pip-promo-hidden";
 
 const NAV = [
   {
@@ -141,6 +142,23 @@ export function DashboardShell({
       setMode("sample");
       saveSample(true);
     }, 1800);
+  }
+  // the Pip card's ✕ hides it for the session
+  const [promoHidden, setPromoHidden] = useState(false);
+  useEffect(() => {
+    try {
+      setPromoHidden(sessionStorage.getItem(PROMO_KEY) === "1");
+    } catch {
+      /* storage blocked */
+    }
+  }, []);
+  function hidePromo() {
+    setPromoHidden(true);
+    try {
+      sessionStorage.setItem(PROMO_KEY, "1");
+    } catch {
+      /* storage blocked */
+    }
   }
   function clearSample() {
     setMode("empty");
@@ -344,7 +362,8 @@ export function DashboardShell({
                 <hr className={styles.rule} />
               </>
             )}
-            {isDashboard && (
+            {/* the Pip promo steps aside as soon as sample data is chosen, and returns when it's cleared */}
+            {isDashboard && mode === "empty" && !promoHidden && (
             <>
             <div className={styles.promo}>
               <div className={styles.promoArt}>
@@ -361,7 +380,8 @@ export function DashboardShell({
                 <button
                   type="button"
                   className={`${styles.iconButtonSm} ${styles.promoClose}`}
-                  aria-label="Hide"
+                  aria-label="Hide Pip card"
+                  onClick={hidePromo}
                 >
                   <img src={icon("fault")} alt="" width={12} height={12} />
                 </button>

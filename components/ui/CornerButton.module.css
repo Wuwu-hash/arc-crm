@@ -15,10 +15,7 @@
   font-size: 12px;
   text-decoration: none;
   line-height: normal;
-  box-shadow:
-    0 0 0 0.5px #000,
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12),
-    0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--edge), var(--inset-surface), 0 8px 24px rgba(0, 0, 0, 0.45);
   transition: color 0.15s ease, background 0.15s ease, right 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
