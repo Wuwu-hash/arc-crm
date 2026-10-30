@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useState, type CSSProperties } from "react";
 import { level, monthDay, splitWeek, weekStart } from "./contactsData";
 import c from "./Contacts.module.css";
 
@@ -19,15 +21,39 @@ function tip(i: number, n: number) {
   return `${span} · ${parts.join(", ")}`;
 }
 
-/** The last 12 weeks, oldest first; brighter = more emails, calls and meetings. Colour comes from --heat. */
+/** The last 12 weeks, oldest first; brighter = more emails, calls and meetings. Colour comes from --heat.
+ *  One tip per row: it fades in when the pointer enters the row, then jumps square to square with no lag. */
 export function Weeks({ weeks, large = false }: { weeks: number[]; large?: boolean }) {
   const total = weeks.reduce((a, b) => a + b, 0);
+  const [hover, setHover] = useState<{ i: number; x: number } | null>(null);
+  // the first and last three weeks pin the tip to their own edge so it stays inside the card
+  const align = hover ? (hover.i < 3 ? "start" : hover.i > 8 ? "end" : "center") : "center";
+
   return (
-    <div className={large ? c.weeksLg : c.weeks} role="img" aria-label={`${total} touches over the last 12 weeks`}>
+    <div
+      className={large ? c.weeksLg : c.weeks}
+      role="img"
+      aria-label={`${total} touches over the last 12 weeks`}
+      onPointerLeave={() => setHover(null)}
+    >
       {weeks.map((n, i) => {
         const l = level(n);
-        return <span key={i} className={c.week} data-level={l} data-tip={tip(i, n)} style={{ "--a": ALPHA[l] } as CSSProperties} />;
+        return (
+          <span
+            key={i}
+            className={c.week}
+            data-level={l}
+            style={{ "--a": ALPHA[l] } as CSSProperties}
+            onPointerEnter={(e) => {
+              const { offsetLeft: x, offsetWidth: w } = e.currentTarget;
+              setHover({ i, x: i < 3 ? x : i > 8 ? x + w : x + w / 2 });
+            }}
+          />
+        );
       })}
+      <span className={c.weekTip} data-show={hover ? "" : undefined} data-align={align} style={{ left: hover?.x ?? 0 }} aria-hidden>
+        {hover ? tip(hover.i, weeks[hover.i]) : ""}
+      </span>
     </div>
   );
 }

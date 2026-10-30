@@ -371,6 +371,7 @@
 
 /* ---------- the 12 weeks: 12px on a card, a full row in the drawer */
 .weeks {
+  position: relative;
   display: flex;
   gap: 4px;
 }
@@ -392,6 +393,7 @@
 }
 
 .weeksLg {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 6px;
@@ -408,13 +410,12 @@
   background: #1c1c1c;
 }
 
-/* hovering a week shows its count */
-.week::after {
-  content: attr(data-tip);
+/* hovering a week shows its count: one tip per row (Weeks.tsx). It fades only on entering or
+   leaving the row; between squares it moves instantly, so sweeping along doesn't trail behind */
+.weekTip {
   position: absolute;
   z-index: 5;
   bottom: calc(100% + 6px);
-  left: 50%;
   padding: 5px 8px;
   border: 1px solid #2a2a2a;
   border-radius: 6px;
@@ -428,36 +429,28 @@
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, 2px);
-  transition: opacity 0.12s ease, transform 0.12s ease;
+  transition: opacity 0.1s ease, transform 0.1s ease;
 }
 
-.week:hover::after {
+.weekTip[data-align="start"] {
+  transform: translate(0, 2px);
+}
+
+.weekTip[data-align="end"] {
+  transform: translate(-100%, 2px);
+}
+
+.weekTip[data-show] {
   opacity: 1;
   transform: translate(-50%, 0);
 }
 
-/* the weeks near the edges keep their tip inside the card */
-.weeks .week:nth-child(-n + 3)::after,
-.weeksLg .week:nth-child(-n + 3)::after {
-  left: 0;
-  transform: translate(0, 2px);
-}
-
-.weeks .week:nth-child(-n + 3):hover::after,
-.weeksLg .week:nth-child(-n + 3):hover::after {
+.weekTip[data-show][data-align="start"] {
   transform: none;
 }
 
-.weeks .week:nth-last-child(-n + 3)::after,
-.weeksLg .week:nth-last-child(-n + 3)::after {
-  right: 0;
-  left: auto;
-  transform: translate(0, 2px);
-}
-
-.weeks .week:nth-last-child(-n + 3):hover::after,
-.weeksLg .week:nth-last-child(-n + 3):hover::after {
-  transform: none;
+.weekTip[data-show][data-align="end"] {
+  transform: translate(-100%, 0);
 }
 
 .months {
@@ -1134,7 +1127,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .viewPill[data-ready] {
+  .viewPill[data-ready],
+  .weekTip {
     transition: none;
   }
 
