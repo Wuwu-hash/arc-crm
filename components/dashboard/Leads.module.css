@@ -513,6 +513,12 @@
 }
 
 @media (max-width: 760px) {
+  /* phones: line the page up with the top bar's 16px gutter (the shell gives 8px of it) */
+  .page {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
   .right[data-dup-export] > :last-child {
     display: none;
   }

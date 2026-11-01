@@ -410,12 +410,15 @@
   background: #1c1c1c;
 }
 
-/* hovering a week shows its count: one tip per row (Weeks.tsx). It fades only on entering or
+/* hovering (or, on touch, tapping) a week shows its count: one tip per row (Weeks.tsx), portalled to the
+   body and placed in screen coordinates so no card or scroller clips it. It fades only on entering or
    leaving the row; between squares it moves instantly, so sweeping along doesn't trail behind */
 .weekTip {
-  position: absolute;
-  z-index: 5;
-  bottom: calc(100% + 6px);
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  max-width: calc(100vw - 16px);
   padding: 5px 8px;
   border: 1px solid #2a2a2a;
   border-radius: 6px;
@@ -428,29 +431,17 @@
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 2px);
-  transition: opacity 0.1s ease, transform 0.1s ease;
-}
-
-.weekTip[data-align="start"] {
-  transform: translate(0, 2px);
-}
-
-.weekTip[data-align="end"] {
-  transform: translate(-100%, 2px);
+  transition: opacity 0.1s ease;
 }
 
 .weekTip[data-show] {
   opacity: 1;
-  transform: translate(-50%, 0);
 }
 
-.weekTip[data-show][data-align="start"] {
-  transform: none;
-}
-
-.weekTip[data-show][data-align="end"] {
-  transform: translate(-100%, 0);
+/* the tapped / hovered square gets a ring so it's clear which week the tip is about */
+.week[data-on] {
+  outline: 1px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 1px;
 }
 
 .months {
