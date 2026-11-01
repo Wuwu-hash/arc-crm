@@ -465,18 +465,20 @@
 }
 
 .info {
-  position: absolute;
-  z-index: 30;
-  right: -14px;
-  bottom: calc(100% + 12px);
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
   width: 250px;
+  max-width: calc(100vw - 16px);
   padding: 12px;
   border: 1px solid #2c2c2c;
   border-radius: 10px;
   background: #161616;
+  pointer-events: none;
   box-shadow:
     0 8px 24px rgba(0, 0, 0, 0.5),
     inset 0 1px 2px rgba(255, 255, 255, 0.08);
@@ -524,7 +526,7 @@
 
 .infoPointer {
   position: absolute;
-  right: 19px;
+  left: calc(var(--arrow, 50%) - 5px);
   bottom: -6px;
   width: 10px;
   height: 10px;
@@ -532,6 +534,13 @@
   border-bottom: 1px solid #2c2c2c;
   background: #161616;
   transform: rotate(45deg);
+}
+
+/* no room above the ⓘ: the card sits under it and the pointer flips to the top edge */
+.info[data-below] .infoPointer {
+  top: -6px;
+  bottom: auto;
+  transform: rotate(225deg);
 }
 
 @keyframes sweep {

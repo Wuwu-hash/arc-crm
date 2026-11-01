@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import s from "./DashboardShell.module.css";
 import x from "./Overview.module.css";
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { RevenueCard } from "./RevenueCard";
 import { ToolbarMenus, compareNote, rangeLabel, spanOf, type Compare, type DateRange } from "./ToolbarMenus";
 import { Toast } from "@/components/ui/Toast";
@@ -53,36 +54,91 @@ const KPIS = [
   },
 ];
 
-/** ⓘ next to each number: hover or focus for a short explainer (Figma "KPI cards · info tooltips"). */
+/** ⓘ next to each number: hover, focus or (on touch) tap for a short explainer (Figma "KPI cards · info tooltips").
+ *  The card floats over the page in screen coordinates, so it's never clipped, and stays 8px inside the screen. */
 function InfoTip({ k }: { k: (typeof KPIS)[number] }) {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ left: number; top: number; arrow: number; below: boolean } | null>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const tipRef = useRef<HTMLSpanElement>(null);
+  const touch = useRef(false);
   const id = `info-${k.title.replace(/\s+/g, "-").toLowerCase()}`;
+
+  // above the ⓘ with its right edge 14px past it (as in Figma), clamped to the screen; below if no room above
+  useLayoutEffect(() => {
+    const b = btnRef.current?.getBoundingClientRect();
+    const t = tipRef.current;
+    if (!open || !b || !t) return setPos(null);
+    const { width: w, height: h } = t.getBoundingClientRect();
+    const mid = b.left + b.width / 2;
+    const left = Math.max(8, Math.min(window.innerWidth - 8 - w, b.right + 14 - w));
+    const above = b.top - 12 - h;
+    const below = above < 8;
+    setPos({ left, top: below ? b.bottom + 12 : above, arrow: mid - left, below });
+  }, [open]);
+
+  // a tap elsewhere, a scroll or a resize closes it
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    const onDown = (e: PointerEvent) => {
+      if (!btnRef.current?.contains(e.target as Node)) close();
+    };
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
+
   return (
-    <span className={x.infoWrap} onPointerEnter={() => setOpen(true)} onPointerLeave={() => setOpen(false)}>
+    <span
+      className={x.infoWrap}
+      onPointerEnter={(e) => e.pointerType !== "touch" && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType !== "touch" && setOpen(false)}
+    >
       <button
+        ref={btnRef}
         type="button"
         className={x.infoButton}
         aria-label={`About ${k.title}`}
         aria-describedby={open ? id : undefined}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
+        aria-expanded={open}
+        onPointerDown={(e) => {
+          touch.current = e.pointerType === "touch";
+          if (touch.current) setOpen((o) => !o);
+        }}
+        onFocus={() => !touch.current && setOpen(true)}
+        onBlur={() => !touch.current && setOpen(false)}
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
       >
         <img src={icon("information")} alt="" width={14} height={14} />
       </button>
-      {open && (
-        <span id={id} role="tooltip" className={x.info}>
-          <span className={x.infoTitle}>{k.title}</span>
-          <span className={x.infoText}>{k.info}</span>
-          <span className={x.infoNote}>{k.note}</span>
-          <span className={x.infoRule} />
-          <span className={x.infoFoot}>
-            <span>Change shown</span>
-            <span>{k.change}</span>
-          </span>
-          <span className={x.infoPointer} />
-        </span>
-      )}
+      {open &&
+        createPortal(
+          <span
+            ref={tipRef}
+            id={id}
+            role="tooltip"
+            className={x.info}
+            data-below={pos?.below || undefined}
+            style={pos ? { left: pos.left, top: pos.top, ["--arrow" as string]: `${pos.arrow}px` } : { visibility: "hidden" }}
+          >
+            <span className={x.infoTitle}>{k.title}</span>
+            <span className={x.infoText}>{k.info}</span>
+            <span className={x.infoNote}>{k.note}</span>
+            <span className={x.infoRule} />
+            <span className={x.infoFoot}>
+              <span>Change shown</span>
+              <span>{k.change}</span>
+            </span>
+            <span className={x.infoPointer} />
+          </span>,
+          document.body,
+        )}
     </span>
   );
 }
