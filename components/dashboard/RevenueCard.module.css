@@ -188,6 +188,7 @@
 .grid {
   position: relative;
   height: 233.2px;
+  contain: layout; /* hundreds of dots fill at once; keep their layout from rippling out (not paint: the cap marker sits above) */
 }
 
 .col {
@@ -215,21 +216,25 @@
   background: #1e1e1e;
 }
 
-/* lit dots: the column's level colour, filling grey → colour left to right (~400ms) */
+/* lit dots: the column's level colour, filling grey → colour left to right (~240ms sweep, done by ~420ms).
+   The soft top and bottom highlight (Figma: inset 0 ±2px 4px white 12%) is drawn as a gradient, not an inset
+   box-shadow: hundreds of blurred shadows made opening the dashboard stutter for about a second */
 .lit {
-  background: var(--c);
-  box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.12),
-    inset 0 -2px 4px rgba(255, 255, 255, 0.12);
-  animation: fill 0.28s ease-out both;
+  background-color: var(--c);
+  background-image: linear-gradient(
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0) 4px,
+    rgba(255, 255, 255, 0) calc(100% - 4px),
+    rgba(255, 255, 255, 0.12)
+  );
+  animation: fill 0.18s ease-out both;
   animation-delay: var(--d);
 }
 
 .grid[data-fading="true"] .lit {
   background: #1e1e1e;
-  box-shadow: none;
   animation: none;
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
 /* the current day / week / month, still in progress */
@@ -442,8 +447,7 @@
 
 @keyframes fill {
   from {
-    background: #1e1e1e;
-    box-shadow: none;
+    background-color: #1e1e1e;
   }
 }
 

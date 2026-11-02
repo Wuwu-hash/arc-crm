@@ -174,7 +174,16 @@
 
 .navItem:hover {
   background: #1c1c1c;
-  color: var(--fg);
+  color: #fff;
+}
+
+/* the outline icons are grey files: on hover, tint them white along with the label */
+.navIcon {
+  transition: filter 0.15s ease;
+}
+
+.navItem:hover .navIcon {
+  filter: brightness(0) invert(1);
 }
 
 .navRow[data-active="true"] .navItem {

@@ -32,6 +32,11 @@ const NAV_HREF: Record<string, string> = { Overview: "/dashboard", Leads: "/lead
 // nav icons come in pairs: the active row gets the filled glyph in white, the rest the outline in grey
 const navIcon = (name: string, active: boolean) => `/dashboard/nav/${name}-${active ? "filled" : "regular"}.svg`;
 const SAMPLE_KEY = "arc.sample";
+const PIP_FIRST_SCREEN = [
+  "glow", "pip-welcome", "pip-welcome-lg", "sidebar", "pip-head", "new-chat", "search", "bookmark", "pin", "dots-row",
+  "plus", "sliders", "sliders-sm", "chev-down", "mic", "arrow-up",
+  "starter-quiet", "starter-draft", "starter-forecast", "starter-invoices",
+];
 const PROMO_KEY = "arc.pip-promo-hidden";
 
 const NAV = [
@@ -143,6 +148,24 @@ export function DashboardShell({
       saveSample(true);
     }, 1800);
   }
+  // warm the Pip page's first screen (mascot, glow, composer and starter icons) once this page is idle,
+  // so opening Pip from the sidebar shows it whole instead of the pictures arriving one by one
+  useEffect(() => {
+    if (page === "custom" && active === "Pip") return;
+    const warm = () =>
+      PIP_FIRST_SCREEN.forEach((name) => {
+        const img = new Image();
+        img.src = `/pip/${name}.svg`;
+      });
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(warm);
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = setTimeout(warm, 1500);
+    return () => clearTimeout(t);
+  }, [page, active]);
+
   // the Pip card's ✕ hides it for the session
   const [promoHidden, setPromoHidden] = useState(false);
   useEffect(() => {

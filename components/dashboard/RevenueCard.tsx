@@ -421,7 +421,7 @@ function Plot({ buckets, grouping, range, loading, fading, fillKey, legend }: Pl
                   style={{
                     left: colLeft(i),
                     ["--c" as string]: bk.level ? COLOR[bk.level] : undefined,
-                    ["--d" as string]: `${(i / Math.max(1, n - 1)) * 400}ms`,
+                    ["--d" as string]: `${(i / Math.max(1, n - 1)) * 240}ms`,
                   }}
                   data-dim={live && dim}
                   data-progress={bk.inProgress}
