@@ -439,8 +439,9 @@ function Plot({ buckets, grouping, range, loading, fading, fillKey, legend }: Pl
           <div className={x.dates} data-small={grouping === "week"} aria-hidden>
             {buckets.map((bk, i) => {
               const last = i === n - 1 && n > 1;
-              // dense days: only the first of each month (and Today) gets a tick and label, so nothing overlaps
-              if (dense && !last && bk.start.getDate() !== 1) return null;
+              // dense days: only the first of each month (and Today) gets a tick and label, so nothing overlaps;
+              // a month that starts within ~48px of Today (e.g. Nov 1 three days back) gives way to it
+              if (dense && !last && (bk.start.getDate() !== 1 || (n - 1 - i) * step < 48)) return null;
               const label = dense && !last ? bk.start.toLocaleDateString("en-US", { month: "short" }) : columnLabel(bk, grouping, range);
               return (
                 <span key={i} className={x.tick} style={{ left: colLeft(i) + CELL / 2 }}>
