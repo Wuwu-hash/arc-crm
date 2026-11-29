@@ -67,7 +67,7 @@
 
 .dateWrap [aria-haspopup="menu"] {
   height: 28px;
-  padding: 0 8px;
+  padding: 0 8px 0 10px;
 }
 
 .linkIcon {

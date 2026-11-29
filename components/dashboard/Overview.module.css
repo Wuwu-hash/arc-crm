@@ -248,12 +248,8 @@
   overscroll-behavior-x: none;
   scrollbar-width: thin;
   scrollbar-color: #333 transparent;
-  border: 1px solid #202020;
   border-radius: 8px;
   background: #161616;
-  box-shadow:
-    inset 0 -1px 2px rgba(255, 255, 255, 0.12),
-    inset 0 1px 2px rgba(255, 255, 255, 0.12);
   font-size: 14px;
   line-height: normal;
 }
@@ -315,11 +311,13 @@
   border-right: 0;
 }
 
-/* Figma "Recent deals": the rows sit in their own box under the header, with #202020 strokes between
-   rows, a closing stroke under the last one, and 8px rounded corners. Every table shares it. Strokes are
-   1px: Chrome rounds Figma's 0.8px down to a hairline on retina screens, 1px draws it at Figma's weight. */
-.row > :first-child {
-  border-left: 1px solid #202020;
+/* The rows sit in their own black box under the header, with 8px rounded corners and #202020 strokes
+   *between* rows and columns only: no outline round the box, same as the chart panels, whose dark
+   panel on the #161616 card already draws the edge. Every table shares it. Strokes are 1px: Chrome
+   rounds Figma's 0.8px down to a hairline on retina screens, 1px draws it at Figma's weight. */
+.headRow + .row > *,
+.row:first-child > * {
+  border-top: 0;
 }
 
 .headRow + .row > :first-child,
@@ -332,9 +330,6 @@
   border-top-right-radius: 8px;
 }
 
-.row:last-child > * {
-  border-bottom: 1px solid #202020;
-}
 
 .row:last-child > :first-child {
   border-bottom-left-radius: 8px;

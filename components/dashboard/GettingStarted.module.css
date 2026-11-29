@@ -731,3 +731,33 @@
     transform: translateY(12px);
   }
 }
+
+/* desktop rail (sidebar collapsed): the pill is just its ring; the label clips and fades */
+@media (min-width: 1101px) {
+  .pill {
+    overflow: hidden;
+    transition: border-color 0.15s ease, filter 0.15s ease, padding 0.42s cubic-bezier(0.35, 0, 0.1, 1);
+  }
+  /* ring lands on the rail's centre line */
+  :global(html[data-rail]) .pill {
+    padding-left: 11px;
+  }
+  .pillLabel,
+  .pillCount,
+  .chevron {
+    white-space: nowrap;
+    transition: opacity 0.45s cubic-bezier(0.55, 0, 0.45, 1);
+  }
+  :global(html[data-rail]) .pillLabel,
+  :global(html[data-rail]) .pillCount,
+  :global(html[data-rail]) .chevron {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  :global(html[data-rail]) .card {
+    left: 76px;
+  }
+  :global(html[data-rail]) .preview {
+    left: 428px;
+  }
+}

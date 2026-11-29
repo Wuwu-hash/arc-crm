@@ -201,7 +201,7 @@
 /* Figma "Invoices table": the panel's 8px inset, a #161616 header with dividers, and the rows in their
    own box with 8px rounded corners and #202020 lines */
 .panel.panel {
-  padding: 0 8px 8px;
+  padding: 0 4px 4px;
   border-color: #202020;
 }
 
@@ -236,8 +236,9 @@
   background: #141826;
 }
 
-.panel.panel [role="table"] > [role="row"]:not(:first-child) > :first-child {
-  border-left: 1px solid #202020;
+/* no outline round the black rows box: strokes only between rows and columns */
+.panel.panel [role="table"] > [role="row"]:nth-child(2) > * {
+  border-top: 0;
 }
 
 /* client, due date and issued read grey */

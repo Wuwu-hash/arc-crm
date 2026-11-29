@@ -28,11 +28,11 @@
   color: var(--fg-button-secondary);
 }
 
-/* soft top + bottom highlight shared by the raised surfaces */
+/* soft top + bottom highlight shared by the raised surfaces (the black inner panels are
+   recessed, so they get none: that's what read as a stroke on Recent deals) */
 .kpi,
 .chart,
-.deals,
-.dealsBody {
+.deals {
   box-shadow:
     inset 0 -1px 2px rgba(255, 255, 255, 0.12),
     inset 0 1px 2px rgba(255, 255, 255, 0.12);
@@ -532,11 +532,14 @@
   background: #161616;
 }
 
+/* inset 4px: the buttons' edges line up with the cards' inner panels, and their
+   icons land on the same 20px line as every card title icon */
 .toolbar {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: space-between;
+  padding: 0 4px;
 }
 
 .filters {
@@ -640,9 +643,10 @@
   font-size: 13px;
 }
 
+/* 4px card padding + 8px = the title icon sits 12px in, same as the KPI cards */
 .chartTitle {
   gap: 5px;
-  padding-left: 4px;
+  padding-left: 8px;
   font-size: 14px;
 }
 
@@ -754,14 +758,15 @@
 }
 
 /* Recent deals */
+/* same frame as the KPI and chart cards: 12/4/4 padding, 12px gap, 12px corners */
 .deals {
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 16px;
-  padding: 12px 8px 8px;
+  gap: 12px;
+  padding: 12px 4px 4px;
   border: 0.8px solid #202020;
-  border-radius: 16px;
+  border-radius: 12px;
   background: #161616;
 }
 
@@ -769,7 +774,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4px;
+  padding: 0 8px 0 0;
 }
 
 .dealsTools {
@@ -781,16 +786,15 @@
 .dealsSearch {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   width: 158px;
-  padding: 6px;
+  padding: 6px 6px 6px 10px;
   border: 0.8px solid #070707;
   border-radius: 8px;
   background: #232323;
 }
 
 .dealsBody {
-  border: 0.8px solid #202020;
   border-radius: 8px;
   background: var(--bg);
 }
@@ -894,6 +898,10 @@
 
   .navLabel {
     display: none;
+  }
+
+  .navLabelWrap {
+    padding-bottom: 0;
   }
 
   .navItem {
@@ -1160,6 +1168,10 @@
     display: block;
   }
 
+  .navLabelWrap {
+    padding-bottom: 8px;
+  }
+
   .navItem {
     justify-content: flex-start;
     padding: 8px 6px;
@@ -1230,5 +1242,174 @@
     height: env(safe-area-inset-bottom, 0px);
     background: #161616;
     pointer-events: none;
+  }
+}
+
+/* ---------- desktop collapse: fold to the tablet's 60px icon rail, as one motion.
+   Nothing unmounts or switches to display:none. The width slides 220 → 60 and every
+   label clips inside its own row and fades, so the icons glide to the rail's centre.
+   Labels leave quickly (they're in the way) and return late (once there's room). */
+.navGroup {
+  gap: 0;
+}
+.navLabelWrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  padding-bottom: 8px;
+}
+.navLabelWrap > .navLabel {
+  min-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.navText {
+  white-space: nowrap;
+}
+.brandRow {
+  position: relative;
+  overflow: hidden;
+}
+.sideToggle {
+  position: absolute;
+  right: 12px;
+  top: calc(50% - 4px);
+  transform: translateY(-50%);
+}
+
+@media (min-width: 1101px) {
+  /* the curve belongs to the state being entered: opening eases out (moving from the
+     first frame, so clipped labels never sit still); closing eases in and out */
+  .sidebar {
+    --fold-dur: 0.5s;
+    --fold-ease: cubic-bezier(0.33, 1, 0.68, 1);
+    --fold: var(--fold-dur) var(--fold-ease);
+    --fade-in: 0.45s cubic-bezier(0.55, 0, 0.45, 1);
+    transition: width var(--fold);
+  }
+  /* closing: quicker than opening so the rail and the active item's background
+     meet the icons together, with a long gentle finish so it doesn't land hard */
+  .sidebar[data-collapsed] {
+    --fold-dur: 0.42s;
+    --fold-ease: cubic-bezier(0.35, 0, 0.1, 1);
+  }
+  .brandRow,
+  .navItem,
+  .meWrap,
+  .pillWrap {
+    transition-property: padding, background, color;
+    transition-duration: var(--fold-dur), 0.15s, 0.15s;
+    transition-timing-function: var(--fold-ease), ease, ease;
+  }
+  .sideToggle {
+    transition:
+      right var(--fold),
+      transform var(--fold),
+      opacity 0.16s ease;
+  }
+  .brandRow > div {
+    transition: opacity 0.16s ease;
+  }
+  /* fade-in (expanding): wait for the room to open */
+  .brandRow > div > span:last-child,
+  .navText,
+  .meText,
+  .me > img,
+  .navLabelWrap {
+    transition: opacity var(--fade-in), filter var(--fade-in);
+  }
+  /* headings fold their row away when collapsed, so the rail has no gaps. Opening, the
+     row grows on a strong ease-out (nearly full height in ~150ms) while the text fades
+     on the slower in-out curve, so it's near-invisible while the row is still short:
+     no clipped text, no wait. Closing, the text fades first and the row folds after. */
+  .navLabelWrap {
+    transition:
+      grid-template-rows 0.38s cubic-bezier(0.2, 0.9, 0.3, 1),
+      padding-bottom 0.38s cubic-bezier(0.2, 0.9, 0.3, 1),
+      opacity var(--fade-in);
+  }
+  /* the Pip card never changes height (that dragged Getting started up and down);
+     it fades, and it's pinned left so opening uncovers it left to right like the text */
+  .promo {
+    align-self: flex-start;
+    margin-left: 12px;
+  }
+  .promo,
+  .promo + .rule {
+    transition: opacity var(--fade-in);
+  }
+  .me {
+    overflow: hidden;
+  }
+
+  /* ---- collapsed */
+  .sidebar[data-collapsed] {
+    width: 60px;
+  }
+  .sidebar[data-collapsed] .brandRow {
+    padding-left: 18px;
+    cursor: pointer;
+  }
+  /* the toggle sits over the mark, flipped to point out; hovering the row swaps them */
+  .sidebar[data-collapsed] .sideToggle {
+    right: 20px;
+    transform: translateY(-50%) rotate(180deg);
+    opacity: 0;
+  }
+  .sidebar[data-collapsed] .brandRow:hover .sideToggle,
+  .sidebar[data-collapsed] .sideToggle:focus-visible {
+    opacity: 1;
+  }
+  .sidebar[data-collapsed] .brandRow:hover > div,
+  .sidebar[data-collapsed] .brandRow:has(.sideToggle:focus-visible) > div {
+    opacity: 0;
+  }
+
+  /* fade-out (collapsing): immediate and quick */
+  .sidebar[data-collapsed] .brandRow > div > span:last-child,
+  .sidebar[data-collapsed] .navText,
+  .sidebar[data-collapsed] .meText,
+  .sidebar[data-collapsed] .me > img {
+    opacity: 0;
+    filter: blur(3px);
+    transition: opacity 0.25s ease, filter 0.25s ease;
+  }
+  .sidebar[data-collapsed] .navLabelWrap {
+    grid-template-rows: 0fr;
+    padding-bottom: 0;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--fold) 60ms,
+      padding-bottom var(--fold) 60ms,
+      opacity 0.16s ease;
+  }
+  /* restoring the saved state on a new page: no animation, it's simply already closed */
+  .sidebar[data-instant],
+  .sidebar[data-instant] * {
+    transition: none !important;
+  }
+  /* icons land on the rail's centre line (x = 30) */
+  .sidebar[data-collapsed] .navItem {
+    padding-left: 11px;
+  }
+  .sidebar[data-collapsed] .navItem:has(.navPip) {
+    padding-left: 8px;
+  }
+  .sidebar[data-collapsed] .meWrap,
+  .sidebar[data-collapsed] .pillWrap {
+    padding: 0 10px;
+  }
+  .sidebar[data-collapsed] .promo,
+  .sidebar[data-collapsed] .promo + .rule {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar *,
+  .sidebar {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
   }
 }

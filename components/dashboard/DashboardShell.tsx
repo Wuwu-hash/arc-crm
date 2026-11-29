@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArcLogo } from "@/components/onboarding/ArcLogo";
@@ -25,6 +25,7 @@ import styles from "./DashboardShell.module.css";
 /* eslint-disable @next/next/no-img-element */
 
 const icon = (name: string) => `/dashboard/${name}.svg`;
+const RAIL_KEY = "arc-sidebar-rail";
 
 // pages that exist so far; the rest of the nav is still "#"
 const NAV_HREF: Record<string, string> = { Overview: "/dashboard", Leads: "/leads", Contacts: "/contacts", Pip: "/pip", Invoices: "/invoices" };
@@ -201,6 +202,44 @@ export function DashboardShell({
     };
   }, [navOpen]);
 
+  // desktop: the sidebar folds to the same 60px icon rail tablets get, and back.
+  // Everything stays mounted so the fold can animate instead of swapping layouts.
+  // Every route mounts its own shell, so the choice is saved and restored before the
+  // first paint, with transitions off for that frame: a new tab opens already closed
+  // (its item highlighted in the rail) instead of popping open or animating shut.
+  const [collapsed, setCollapsed] = useState(false);
+  const [instant, setInstant] = useState(false);
+  useLayoutEffect(() => {
+    let saved = false;
+    try {
+      saved = localStorage.getItem(RAIL_KEY) === "1";
+    } catch {
+      /* storage blocked */
+    }
+    if (!saved) return;
+    setInstant(true);
+    setCollapsed(true);
+    // two frames: the closed layout paints once with no transition, then motion is back on
+    requestAnimationFrame(() => requestAnimationFrame(() => setInstant(false)));
+  }, []);
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-rail", collapsed);
+    return () => document.documentElement.removeAttribute("data-rail");
+  }, [collapsed]);
+  const setRail = (next: boolean) => {
+    setCollapsed(next);
+    try {
+      localStorage.setItem(RAIL_KEY, next ? "1" : "0");
+    } catch {
+      /* storage blocked */
+    }
+  };
+  const toggleSidebar = () => {
+    // on phones this button closes the drawer instead
+    if (window.matchMedia("(max-width: 760px)").matches) setNavOpen(false);
+    else setRail(!collapsed);
+  };
+
   const [leadOpen, setLeadOpen] = useState(false);
   // leads added on the Leads page this visit (no backend yet)
   const [addedLeads, setAddedLeads] = useState<Lead[]>([]);
@@ -288,16 +327,28 @@ export function DashboardShell({
           tabIndex={-1}
           onClick={() => setNavOpen(false)}
         />
-        <aside className={styles.sidebar} data-open={navOpen || undefined}>
+        <aside
+          className={styles.sidebar}
+          data-open={navOpen || undefined}
+          data-collapsed={collapsed || undefined}
+          data-instant={instant || undefined}
+        >
           <div className={styles.sideTop}>
             <div className={styles.brand}>
-              <div className={styles.brandRow}>
+              <div
+                className={styles.brandRow}
+                onClick={collapsed ? () => setRail(false) : undefined}
+              >
                 <ArcLogo />
                 <button
                   type="button"
-                  className={styles.iconButtonSm}
-                  aria-label="Collapse sidebar"
-                  onClick={() => setNavOpen(false)}
+                  className={`${styles.iconButtonSm} ${styles.sideToggle}`}
+                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  aria-expanded={!collapsed}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleSidebar();
+                  }}
                 >
                   <img
                     src={icon("layout-leftbar-close")}
@@ -315,7 +366,9 @@ export function DashboardShell({
                 <div key={group.label} className={styles.navBlock}>
                   {g > 0 && <hr className={styles.rule} />}
                   <div className={styles.navGroup}>
-                    <p className={styles.navLabel}>{group.label}</p>
+                    <div className={styles.navLabelWrap}>
+                      <p className={styles.navLabel}>{group.label}</p>
+                    </div>
                     <ul className={styles.navList}>
                       {group.items.map((item) => {
                         const isActive = item.name === active;
